@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FlickFlux | Discover Movies</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+
+    <script src="./js/main.js" defer></script>   <!--defer means parse html first then run js file-->
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="#" class="logo">FlickFlux<span>.</span></a>
+
+        <nav class="nav-links">
+            <a href="#">Home</a>
+            <a href="#">Discover</a>
+            <a href="#">Watchlist</a>
+        </nav>
+
+        <button id="theme-toggle">Toggle Theme</button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="hero-tag">YOUR NEXT MOVIE OBSESSION</p>
+                <h1>Discover Your Next Favourite Movie.</h1>
+                <p>
+                    Explore movies, discover hidden gems,
+                    and build your personal watchlist.
+                </p>
+                <button id="explore-btn">Explore Movies</button>
+            </div>
+        </section>
+
+        <section class="movies-section">
+            <h2>Trending Movies</h2>
+
+            <div class="movie-grid" id="movie-grid">
+                <!-- Movie cards will be added using JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
