@@ -34,11 +34,6 @@ button {
     font: inherit;
 }
 
-
-/* ========================================
-   2. NAVBAR
-======================================== */
-
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -73,11 +68,6 @@ button {
 .nav-links a:hover {
     color: var(--accent);
 }
-
-
-/* ========================================
-   3. HERO SECTION
-======================================== */
 
 .hero {
     min-height: 420px;
@@ -125,19 +115,15 @@ button {
     color: #231703;
 
     font-weight: bold;
-    transition: transform var(--transition),
-                background-color var(--transition);
+    transition:
+        transform var(--transition),
+        background-color var(--transition);
 }
 
 .hero button:hover {
     background-color: #ffc968;
     transform: translateY(-2px);
 }
-
-
-/* ========================================
-   4. MOVIE SECTION
-======================================== */
 
 .movies-section {
     padding: 40px 5%;
@@ -147,11 +133,6 @@ button {
     margin-bottom: 25px;
     font-size: 26px;
 }
-
-
-/* ========================================
-   5. MOVIE GRID
-======================================== */
 
 .movie-grid {
     display: grid;
@@ -164,22 +145,20 @@ button {
     gap: 24px;
 }
 
-
-/* ========================================
-   6. MOVIE CARD
-======================================== */
-
 .movie-card {
     background-color: var(--bg-card);
-    padding: 20px;
+
     border: 1px solid transparent;
     border-radius: 12px;
 
+    overflow: hidden;
+
     color: var(--text-primary);
 
-    transition: transform var(--transition),
-                border-color var(--transition),
-                box-shadow var(--transition);
+    transition:
+        transform var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition);
 }
 
 .movie-card:hover {
@@ -188,21 +167,29 @@ button {
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
 }
 
-.movie-card h3 {
-    margin-bottom: 12px;
+.movie-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+
+    object-fit: cover;
+
+    display: block;
+}
+
+.movie-info {
+    padding: 15px;
+}
+
+.movie-info h3 {
+    margin-bottom: 10px;
     font-size: 18px;
 }
 
-.movie-card p {
-    margin-top: 8px;
+.movie-info p {
+    margin-top: 7px;
     color: var(--text-secondary);
     font-size: 14px;
 }
-
-
-/* ========================================
-   7. RESPONSIVE DESIGN
-======================================== */
 
 @media (max-width: 600px) {
 
@@ -236,11 +223,6 @@ button {
         flex-wrap: wrap;
     }
 }
-
-
-/* ========================================
-   8. ACCESSIBILITY
-======================================== */
 
 button:focus-visible,
 a:focus-visible {

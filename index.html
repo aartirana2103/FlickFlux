@@ -10,7 +10,8 @@
 
     <link rel="stylesheet" href="./css/style.css">
 
-    <script src="./js/main.js" defer></script>   <!--defer means parse html first then run js file-->
+    <!-- <script src="./js/main.js" defer></script>   defer means parse html first then run js file -->
+    <script type="module" src="./js/main.js"></script>
 </head>
 
 <body>
@@ -41,10 +42,7 @@
 
         <section class="movies-section">
             <h2>Trending Movies</h2>
-
-            <div class="movie-grid" id="movie-grid">
-                <!-- Movie cards will be added using JavaScript -->
-            </div>
+            <div class="movie-grid" id="movie-grid"></div>
         </section>
 
     </main>
