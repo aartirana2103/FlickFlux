@@ -1187,7 +1187,7 @@ function handleSearch(rawValue, source, immediate = false) {
 
   const currentRequestId = ++searchRequestId;
   isLoadingMore = false;
-  updateLoadMoreButton();
+  loadMoreButton.hidden = true;
 
   currentQuery = query;
   moviesHeading.textContent = "Search Results";
