@@ -506,6 +506,8 @@ async function loadSimilarMovies(movieId, currentRequestId) {
 async function openMovieDetails(movieId) {
   const currentRequestId = ++movieDetailsRequestId;
 
+    movieDialog.scrollTop = 0;
+
   movieTrailer.removeAttribute("src");
   movieTrailer.hidden = true;
 
