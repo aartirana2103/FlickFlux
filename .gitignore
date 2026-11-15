@@ -11,5 +11,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Local TMDB credentials
-js/config.js
+# Vercel project metadata and build cache
+.vercel

@@ -1,195 +1,130 @@
-import { API_READ_ACCESS_TOKEN } from "./config.js";
+const PROXY_URL = "/api/tmdb";
 
-const BASE_URL = "https://api.themoviedb.org/3";
+async function makeApiRequest(
+  path,
+  params = {},
+  errorMessage = "TMDB request failed",
+) {
+  const query = new URLSearchParams({ path });
 
-async function makeApiRequest(url, errorMessage) {
-    const response = await fetch(url, {
-        method: "GET",
-        headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${API_READ_ACCESS_TOKEN}`
-        }
-    });
+  Object.entries(params).forEach(function ([name, value]) {
+    query.set(name, String(value));
+  });
 
-    if (!response.ok) {
-        throw new Error(`${errorMessage}: ${response.status}`);
-    }
+  const response = await fetch(`${PROXY_URL}?${query}`, {
+    headers: { accept: "application/json" },
+  });
 
-    return response.json();
+  if (!response.ok) {
+    throw new Error(`${errorMessage}: ${response.status}`);
+  }
+
+  return response.json();
 }
 
 export async function getTrendingMovies(page = 1, timeWindow = "day") {
-    const params = new URLSearchParams({
-        page: String(page)
-    });
+  const data = await makeApiRequest(
+    `/trending/movie/${timeWindow}`,
+    { page },
+    "TMDB trending request failed",
+  );
 
-    const data = await makeApiRequest(
-        `${BASE_URL}/trending/movie/${timeWindow}?${params}`,
-        "TMDB trending request failed"
-    );
-
-    return {
-        results: data.results,
-        page: data.page,
-        totalPages: data.total_pages
-    };
+  return {
+    results: data.results,
+    page: data.page,
+    totalPages: data.total_pages,
+  };
 }
 
 export async function getTopRatedMovies(page = 1) {
-    const params = new URLSearchParams({
-        page: String(page)
-    });
-
-    const data = await makeApiRequest(
-        `${BASE_URL}/movie/top_rated?${params}`,
-        "Top rated movies request failed"
-    );
-
-    return data.results;
+  const data = await makeApiRequest(
+    "/movie/top_rated",
+    { page },
+    "Top rated movies request failed",
+  );
+  return data.results;
 }
 
 export async function getPopularMovies(page = 1) {
-    const params = new URLSearchParams({
-        page: String(page)
-    });
-
-    const data = await makeApiRequest(
-        `${BASE_URL}/movie/popular?${params}`,
-        "Popular movies request failed"
-    );
-
-    return data.results;
+  const data = await makeApiRequest(
+    "/movie/popular",
+    { page },
+    "Popular movies request failed",
+  );
+  return data.results;
 }
 
 export async function getUpcomingMovies(page = 1) {
-    const params = new URLSearchParams({
-        page: String(page)
-    });
-
-    const data = await makeApiRequest(
-        `${BASE_URL}/movie/upcoming?${params}`,
-        "Upcoming movies request failed"
-    );
-
-    return data.results;
+  const data = await makeApiRequest(
+    "/movie/upcoming",
+    { page },
+    "Upcoming movies request failed",
+  );
+  return data.results;
 }
 
 export async function getMovieGenres() {
-    const data = await makeApiRequest(
-        `${BASE_URL}/genre/movie/list`,
-        "Genre request failed"
-    );
-
-    return data.genres;
+  const data = await makeApiRequest(
+    "/genre/movie/list",
+    {},
+    "Genre request failed",
+  );
+  return data.genres;
 }
 
 export async function searchMovies(query, page = 1) {
-    const params = new URLSearchParams({
-        query: query,
-        include_adult: "false",
-        page: String(page)
-    });
+  const data = await makeApiRequest(
+    "/search/movie",
+    { query, page },
+    "Search request failed",
+  );
 
-    const data = await makeApiRequest(
-        `${BASE_URL}/search/movie?${params}`,
-        "Search request failed"
-    );
-
-    return {
-        results: data.results,
-        page: data.page,
-        totalPages: data.total_pages
-    };
+  return {
+    results: data.results,
+    page: data.page,
+    totalPages: data.total_pages,
+  };
 }
 
 export async function getMovieDetails(movieId) {
-    const data = await makeApiRequest(
-        `${BASE_URL}/movie/${movieId}`,
-        "Failed to fetch movie details"
-    );
-
-    return data;
+  return makeApiRequest(
+    `/movie/${movieId}`,
+    {},
+    "Failed to fetch movie details",
+  );
 }
-
-
 
 export async function getSimilarMovies(movieId) {
-    const url = `${BASE_URL}/movie/${movieId}/similar`;
-
-    const response = await fetch(url, {
-        method: "GET",
-        headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${API_READ_ACCESS_TOKEN}`
-        }
-    });
-
-    if (!response.ok) {
-        throw new Error(`Similar movies request failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data.results;
+  const data = await makeApiRequest(
+    `/movie/${movieId}/similar`,
+    {},
+    "Similar movies request failed",
+  );
+  return data.results;
 }
-
 
 export async function getMovieVideos(movieId) {
-    const url = `${BASE_URL}/movie/${movieId}/videos`;
-
-    const response = await fetch(url, {
-        method: "GET",
-        headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${API_READ_ACCESS_TOKEN}`
-        }
-    });
-
-    if (!response.ok) {
-        throw new Error(`Movie videos request failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data.results;
+  const data = await makeApiRequest(
+    `/movie/${movieId}/videos`,
+    {},
+    "Movie videos request failed",
+  );
+  return data.results;
 }
 
-
 export async function getMovieCredits(movieId) {
-    const url = `${BASE_URL}/movie/${movieId}/credits`;
-
-    const response = await fetch(url, {
-        method: "GET",
-        headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${API_READ_ACCESS_TOKEN}`
-        }
-    });
-
-    if (!response.ok) {
-        throw new Error(`Movie credits request failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data;
+  return makeApiRequest(
+    `/movie/${movieId}/credits`,
+    {},
+    "Movie credits request failed",
+  );
 }
 
 export async function getMovieReviews(movieId) {
-    const url = `${BASE_URL}/movie/${movieId}/reviews`;
-
-    const response = await fetch(url, {
-        method: "GET",
-        headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${API_READ_ACCESS_TOKEN}`
-        }
-    });
-
-    if (!response.ok) {
-        throw new Error(`Movie reviews request failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data.results;
+  const data = await makeApiRequest(
+    `/movie/${movieId}/reviews`,
+    {},
+    "Movie reviews request failed",
+  );
+  return data.results;
 }
