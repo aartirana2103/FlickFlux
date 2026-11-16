@@ -224,8 +224,11 @@ function startHeroAutoPlay() {
   }, 6000);
 }
 
+function hasMorePages() {
+  return currentPage < totalPages && currentPage < 500;
+}
+
 function updateLoadMoreButton() {
-  const hasMorePages = currentPage < totalPages && currentPage < 500;
   const shouldShowButton =
     currentView === "discover" && allMovies.length > 0 && hasMorePages;
 
@@ -378,10 +381,17 @@ function applyMovieControls() {
   displayMovies(currentMovies, movieGrid);
 
   if (currentMovies.length === 0) {
-    showStatus(
-      "No movies match your selected filters. Try changing them.",
-      "empty",
-    );
+    if (allMovies.length > 0 && hasMorePages()) {
+      showStatus(
+        "None of the movies loaded so far match these filters. Click Load More to look further, or change the filters.",
+        "empty",
+      );
+    } else {
+      showStatus(
+        "No movies match your selected filters. Try changing them.",
+        "empty",
+      );
+    }
   } else {
     showStatus("");
   }
@@ -506,7 +516,7 @@ async function loadSimilarMovies(movieId, currentRequestId) {
 async function openMovieDetails(movieId) {
   const currentRequestId = ++movieDetailsRequestId;
 
-    movieDialog.scrollTop = 0;
+  movieDialog.scrollTop = 0;
 
   movieTrailer.removeAttribute("src");
   movieTrailer.hidden = true;
