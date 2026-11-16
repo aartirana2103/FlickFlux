@@ -1,5 +1,9 @@
 import { getWatchlist } from "./storage.js";
 
+function formatRating(rating) {
+  return (Number(rating) || 0).toFixed(1);
+}
+
 export function createMovieCard(movie) {
   const movieCard = document.createElement("article");
   movieCard.classList.add("movie-card");
@@ -20,7 +24,7 @@ export function createMovieCard(movie) {
   year.textContent = movie.year;
 
   const rating = document.createElement("p");
-  rating.textContent = "⭐ " + movie.rating;
+  rating.textContent = "⭐ " + formatRating(movie.rating);
 
   const genre = document.createElement("p");
   genre.textContent = movie.genre;
@@ -226,7 +230,6 @@ export function displayReviews(reviews, reviewsContainer) {
   });
 }
 
-
 export function displayStreamingMovies(movies, container) {
   container.replaceChildren();
 
@@ -250,7 +253,7 @@ export function displayStreamingMovies(movies, container) {
     title.textContent = movie.title;
 
     const rating = document.createElement("span");
-    rating.textContent = "⭐ " + movie.rating;
+    rating.textContent = "⭐ " + formatRating(movie.rating);
 
     const isAlreadySaved = savedMovies.some(function (savedMovie) {
       return savedMovie.id === movie.id;
