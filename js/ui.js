@@ -74,6 +74,10 @@ export function displaySimilarMovies(movies, similarMoviesGrid) {
     movieCard.classList.add("similar-movie-card");
     movieCard.dataset.movieId = movie.id;
 
+    movieCard.tabIndex = 0;
+    movieCard.setAttribute("role", "button");
+    movieCard.setAttribute("aria-label", `View details for ${movie.title}`);
+
     const poster = document.createElement("img");
     poster.classList.add("similar-movie-poster");
     poster.src = movie.poster;
@@ -239,6 +243,10 @@ export function displayStreamingMovies(movies, container) {
     const movieCard = document.createElement("article");
     movieCard.classList.add("streaming-movie-card");
     movieCard.dataset.movieId = movie.id;
+
+    movieCard.tabIndex = 0;
+    movieCard.setAttribute("role", "button");
+    movieCard.setAttribute("aria-label", `View details for ${movie.title}`);
 
     const poster = document.createElement("img");
     poster.src = movie.poster;

@@ -938,6 +938,13 @@ rowArrowButtons.forEach((button) => {
   });
 });
 
+function openCardOnKeyboard(event, cardSelector) {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  if (!event.target.matches(cardSelector)) return;
+  event.preventDefault();
+  openMovieDetails(event.target.dataset.movieId);
+}
+
 const streamingRows = [trendingRow, topRatedRow, popularRow, upcomingRow];
 
 streamingRows.forEach((row) => {
@@ -971,6 +978,9 @@ streamingRows.forEach((row) => {
     }
 
     openMovieDetails(movieCard.dataset.movieId);
+  });
+  row.addEventListener("keydown", (event) => {
+    openCardOnKeyboard(event, ".streaming-movie-card");
   });
 });
 
@@ -1118,6 +1128,10 @@ similarMoviesGrid.addEventListener("click", function (event) {
   const movieId = Number(movieCard.dataset.movieId);
 
   openMovieDetails(movieId);
+});
+
+similarMoviesGrid.addEventListener("keydown", (event) => {
+  openCardOnKeyboard(event, ".similar-movie-card");
 });
 
 genreFilter.addEventListener("change", function () {
