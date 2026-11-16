@@ -115,56 +115,57 @@ function updateActiveNav(activeLink) {
   activeLink.classList.add("active");
 }
 
+function renderHomepageRow(result, row, rowName) {
+  if (result.status !== "fulfilled") {
+    console.error(`Failed to load ${rowName}:`, result.reason);
+
+    const message = document.createElement("p");
+    message.textContent = `Could not load ${rowName}. Please refresh the page.`;
+    row.replaceChildren(message);
+
+    return [];
+  }
+
+  const movies = Array.isArray(result.value)
+    ? result.value
+    : result.value.results;
+
+  const formattedMovies = formatMovies(movies, availableGenres);
+  displayStreamingMovies(formattedMovies, row);
+
+  return formattedMovies;
+}
+
 async function loadHomepageRows() {
   try {
-    const [trendingData, topRatedMovies, popularMovies, upcomingMovies] =
-      await Promise.all([
+    const [trendingResult, topRatedResult, popularResult, upcomingResult] =
+      await Promise.allSettled([
         getTrendingMovies(1, "week"),
         getTopRatedMovies(1),
         getPopularMovies(1),
         getUpcomingMovies(1),
       ]);
 
-    heroMovies = trendingData.results.slice(0, 10);
-    currentHeroIndex = 0;
+    if (trendingResult.status === "fulfilled") {
+      heroMovies = trendingResult.value.results.slice(0, 10);
+      currentHeroIndex = 0;
 
-    createHeroIndicators();
-    startHeroAutoPlay();
-
-    const formattedTrendingMovies = formatMovies(
-      trendingData.results,
-      availableGenres,
-    );
-
-    const formattedTopRatedMovies = formatMovies(
-      topRatedMovies,
-      availableGenres,
-    );
-
-    const formattedPopularMovies = formatMovies(popularMovies, availableGenres);
-
-    const formattedUpcomingMovies = formatMovies(
-      upcomingMovies,
-      availableGenres,
-    );
-
-    streamingMoviesById = new Map();
+      createHeroIndicators();
+      startHeroAutoPlay();
+    }
 
     const homepageMovies = [
-      ...formattedTrendingMovies,
-      ...formattedTopRatedMovies,
-      ...formattedPopularMovies,
-      ...formattedUpcomingMovies,
+      ...renderHomepageRow(trendingResult, trendingRow, "trending movies"),
+      ...renderHomepageRow(topRatedResult, topRatedRow, "top rated movies"),
+      ...renderHomepageRow(popularResult, popularRow, "popular movies"),
+      ...renderHomepageRow(upcomingResult, upcomingRow, "upcoming movies"),
     ];
+
+    streamingMoviesById = new Map();
 
     homepageMovies.forEach(function (movie) {
       streamingMoviesById.set(movie.id, movie);
     });
-
-    displayStreamingMovies(formattedTrendingMovies, trendingRow);
-    displayStreamingMovies(formattedTopRatedMovies, topRatedRow);
-    displayStreamingMovies(formattedPopularMovies, popularRow);
-    displayStreamingMovies(formattedUpcomingMovies, upcomingRow);
   } catch (error) {
     console.error("Failed to load homepage movies:", error);
   }
