@@ -2283,6 +2283,27 @@ select:focus-visible {
     outline-offset: 3px;
 }
 
+/*  TMDB Logo */
+
+.tmdb-credits {
+    margin-top: 18px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.tmdb-logo {
+    display: block;
+
+    height: 14px;
+    width: auto;
+}
+
+.site-footer .tmdb-credits .tmdb-attribution {
+    margin-top: 0;
+}
 
 /* =========================================
    26. REDUCED MOTION
