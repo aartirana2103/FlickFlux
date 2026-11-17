@@ -24,8 +24,6 @@ import {
   getUpcomingMovies,
 } from "./api.js";
 
-console.log("Welcome to FlickFlux!");
-
 let searchTimer;
 let searchRequestId = 0;
 let movieDetailsRequestId = 0;
@@ -108,11 +106,13 @@ function showStatus(message, state = "") {
 }
 
 function updateActiveNav(activeLink) {
-  homeLink.classList.remove("active");
-  discoverLink.classList.remove("active");
-  watchlistLink.classList.remove("active");
+  [homeLink, discoverLink, watchlistLink].forEach(function (link) {
+    link.classList.remove("active");
+    link.removeAttribute("aria-current");
+  });
 
   activeLink.classList.add("active");
+  activeLink.setAttribute("aria-current", "page");
 }
 
 function renderHomepageRow(result, row, rowName) {
@@ -424,7 +424,7 @@ function displayHeroMovie(movie) {
     heroDetailsButton.hidden = false;
 
     if (movie.backdrop_path) {
-      heroBackdrop.src = `https://image.tmdb.org/t/p/original${movie.backdrop_path}`;
+      heroBackdrop.src = `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`;
 
       heroBackdrop.alt = `${formattedMovie.title} backdrop`;
     } else {
@@ -738,7 +738,7 @@ function showDiscover() {
   navbarSearchInput.value = "";
 
   genreFilter.value = "all";
-  sortSelect.value = "popularity-desc";
+  sortSelect.value = "default";
 
   hasSearchScrolled = false;
 
