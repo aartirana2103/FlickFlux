@@ -2248,6 +2248,40 @@ select:focus-visible {
     flex-shrink: 0;
 }
 
+/* =========================================
+   CARD TITLE BUTTON (keyboard access)
+========================================= */
+
+.card-open-button {
+    padding: 0;
+    border: 0;
+    background: none;
+
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.streaming-movie-info h3 {
+    display: block;
+    overflow: visible;
+}
+
+.streaming-movie-info h3 .card-open-button {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+
+    width: 100%;
+}
+
+.card-open-button:focus-visible {
+    outline-offset: 3px;
+}
 
 
 /* =========================================
