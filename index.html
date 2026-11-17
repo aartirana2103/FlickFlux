@@ -27,7 +27,9 @@
       </a>
 
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#home" id="home-nav" class="active" aria-current="page">Home</a>
+        <a href="#home" id="home-nav" class="active" aria-current="page"
+          >Home</a
+        >
         <a href="#discover" id="discover-link">Discover</a>
         <a href="#discover" id="watchlist-link">Watchlist</a>
       </nav>
@@ -395,9 +397,14 @@
 
       <p>Discover. Explore. Watch.</p>
 
-      <p class="tmdb-attribution">
-        This product uses the TMDB API but is not endorsed or certified by TMDB.
-      </p>
+      <section class="tmdb-credits" aria-label="Credits">
+        <img class="tmdb-logo" src="./assets/tmdb-logo.svg" alt="TMDB logo" />
+
+        <p class="tmdb-attribution">
+          This product uses TMDB and the TMDB APIs but is not endorsed,
+          certified, or otherwise approved by TMDB.
+        </p>
+      </section>
     </footer>
 
     <!-- MOVIE DETAILS DIALOG -->
@@ -423,12 +430,7 @@
 
         <!-- MOVIE INFORMATION -->
 
-        <img
-          id="dialog-backdrop"
-          class="dialog-backdrop"
-          alt=""
-          hidden
-        />
+        <img id="dialog-backdrop" class="dialog-backdrop" alt="" hidden />
 
         <div class="dialog-info">
           <h2 id="dialog-title"></h2>
