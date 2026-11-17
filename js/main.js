@@ -231,7 +231,7 @@ function hasMorePages() {
 
 function updateLoadMoreButton() {
   const shouldShowButton =
-    currentView === "discover" && allMovies.length > 0 && hasMorePages;
+    currentView === "discover" && allMovies.length > 0 && hasMorePages();
 
   loadMoreButton.hidden = !shouldShowButton;
   loadMoreButton.disabled = isLoadingMore;
