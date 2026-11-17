@@ -81,7 +81,11 @@ export function displaySimilarMovies(movies, similarMoviesGrid) {
     poster.loading = "lazy";
 
     const title = document.createElement("h4");
-    title.textContent = movie.title;
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.classList.add("card-open-button");
+    openButton.textContent = movie.title;
+    title.appendChild(openButton);
 
     const isAlreadySaved = savedMovies.some(function (savedMovie) {
       return savedMovie.id === movie.id;
@@ -250,7 +254,11 @@ export function displayStreamingMovies(movies, container) {
     movieInfo.classList.add("streaming-movie-info");
 
     const title = document.createElement("h3");
-    title.textContent = movie.title;
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.classList.add("card-open-button");
+    openButton.textContent = movie.title;
+    title.appendChild(openButton);
 
     const rating = document.createElement("span");
     rating.textContent = "⭐ " + formatRating(movie.rating);
