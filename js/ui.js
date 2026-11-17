@@ -4,7 +4,7 @@ function formatRating(rating) {
   return (Number(rating) || 0).toFixed(1);
 }
 
-export function createMovieCard(movie) {
+export function createMovieCard(movie, savedMovieIds) {
   const movieCard = document.createElement("article");
   movieCard.classList.add("movie-card");
 
@@ -38,11 +38,7 @@ export function createMovieCard(movie) {
   watchlistButton.classList.add("watchlist-button");
   watchlistButton.dataset.movieId = movie.id;
 
-  const savedMovies = getWatchlist();
-
-  const isAlreadySaved = savedMovies.some(function (savedMovie) {
-    return savedMovie.id === movie.id;
-  });
+  const isAlreadySaved = savedMovieIds.has(movie.id);
 
   watchlistButton.textContent = isAlreadySaved
     ? "Remove from Watchlist"
@@ -58,8 +54,14 @@ export function createMovieCard(movie) {
 export function displayMovies(movies, movieGrid) {
   movieGrid.replaceChildren();
 
+  const savedMovieIds = new Set(
+    getWatchlist().map(function (savedMovie) {
+      return savedMovie.id;
+    }),
+  );
+
   movies.forEach(function (movie) {
-    const movieCard = createMovieCard(movie);
+    const movieCard = createMovieCard(movie, savedMovieIds);
     movieGrid.appendChild(movieCard);
   });
 }
