@@ -1,0 +1,41 @@
+// Dark / light theme: remembered in localStorage.
+
+import { themeToggle } from "./dom.js";
+
+function initializeTheme() {
+  let savedTheme = "dark";
+
+  try {
+    savedTheme = localStorage.getItem("flickflux-theme") || "dark";
+  } catch (error) {
+    console.error("Unable to read saved theme:", error.message);
+  }
+
+  applyTheme(savedTheme, false);
+}
+
+function applyTheme(theme, savePreference = true) {
+  const selectedTheme = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = selectedTheme;
+
+  const isLightTheme = selectedTheme === "light";
+  themeToggle.textContent = isLightTheme ? "🌙 Dark Mode" : "☀️ Light Mode";
+  themeToggle.setAttribute("aria-pressed", String(isLightTheme));
+
+  if (savePreference) {
+    try {
+      localStorage.setItem("flickflux-theme", selectedTheme);
+    } catch (error) {
+      console.error("Unable to save theme preference:", error.message);
+    }
+  }
+}
+
+export function initTheme() {
+  initializeTheme();
+
+  themeToggle.addEventListener("click", function () {
+    const currentTheme = document.documentElement.dataset.theme || "dark";
+    applyTheme(currentTheme === "dark" ? "light" : "dark");
+  });
+}
