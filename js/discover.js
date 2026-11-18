@@ -1,0 +1,484 @@
+// Discover / Watchlist section: views, search, filters, sorting and Load More.
+
+import { getTrendingMovies, getMovieGenres, searchMovies } from "./api.js";
+import {
+  movieGrid,
+  loadMoreButton,
+  searchInput,
+  navbarSearchInput,
+  searchContainer,
+  filterControls,
+  genreFilter,
+  sortSelect,
+  statusMessage,
+  moviesHeading,
+  moviesSection,
+  homeLink,
+  discoverLink,
+  watchlistLink,
+} from "./dom.js";
+import { state } from "./state.js";
+import { formatMovies } from "./formatters.js";
+import { toggleWatchlist } from "./watchlist.js";
+import { getWatchlist } from "./storage.js";
+import { displayMovies } from "./ui.js";
+
+function showStatus(message, type = "") {
+  statusMessage.className = type;
+  statusMessage.textContent = message;
+}
+
+export function updateActiveNav(activeLink) {
+  [homeLink, discoverLink, watchlistLink].forEach(function (link) {
+    link.classList.remove("active");
+    link.removeAttribute("aria-current");
+  });
+
+  activeLink.classList.add("active");
+  activeLink.setAttribute("aria-current", "page");
+}
+
+function hasMorePages() {
+  return state.currentPage < state.totalPages && state.currentPage < 500;
+}
+
+function updateLoadMoreButton() {
+  const shouldShowButton =
+    state.currentView === "discover" &&
+    state.allMovies.length > 0 &&
+    hasMorePages();
+
+  loadMoreButton.hidden = !shouldShowButton;
+  loadMoreButton.disabled = state.isLoadingMore;
+  loadMoreButton.textContent = state.isLoadingMore
+    ? "Loading..."
+    : "Load More Movies";
+}
+
+function populateGenreFilter(genres) {
+  const previouslySelectedGenre = genreFilter.value;
+  state.availableGenres = genres;
+  genreFilter.replaceChildren();
+
+  const allGenresOption = document.createElement("option");
+  allGenresOption.value = "all";
+  allGenresOption.textContent = "All Genres";
+  genreFilter.appendChild(allGenresOption);
+
+  genres.forEach(function (genre) {
+    const option = document.createElement("option");
+    option.value = genre.id;
+    option.textContent = genre.name;
+    genreFilter.appendChild(option);
+  });
+
+  const genreStillExists = Array.from(genreFilter.options).some(
+    function (option) {
+      return option.value === previouslySelectedGenre;
+    },
+  );
+
+  genreFilter.value = genreStillExists ? previouslySelectedGenre : "all";
+}
+
+function applyMovieControls() {
+  const selectedGenre = genreFilter.value;
+  const selectedSort = sortSelect.value;
+
+  let filteredMovies = state.allMovies;
+
+  if (selectedGenre !== "all") {
+    const genreId = Number(selectedGenre);
+
+    filteredMovies = filteredMovies.filter(function (movie) {
+      return movie.genreIds.includes(genreId);
+    });
+  }
+
+  const sortedMovies = [...filteredMovies];
+
+  if (selectedSort === "rating-desc") {
+    sortedMovies.sort(function (movieA, movieB) {
+      return movieB.rating - movieA.rating;
+    });
+  } else if (selectedSort === "rating-asc") {
+    sortedMovies.sort(function (movieA, movieB) {
+      return movieA.rating - movieB.rating;
+    });
+  } else if (selectedSort === "year-desc") {
+    sortedMovies.sort(function (movieA, movieB) {
+      return (movieB.releaseYear || 0) - (movieA.releaseYear || 0);
+    });
+  } else if (selectedSort === "year-asc") {
+    sortedMovies.sort(function (movieA, movieB) {
+      const yearA = movieA.releaseYear || Number.MAX_SAFE_INTEGER;
+      const yearB = movieB.releaseYear || Number.MAX_SAFE_INTEGER;
+      return yearA - yearB;
+    });
+  } else if (selectedSort === "popularity-desc") {
+    sortedMovies.sort(function (movieA, movieB) {
+      return movieB.popularity - movieA.popularity;
+    });
+  }
+
+  state.currentMovies = sortedMovies;
+  displayMovies(state.currentMovies, movieGrid);
+
+  if (state.currentMovies.length === 0) {
+    if (state.allMovies.length > 0 && hasMorePages()) {
+      showStatus(
+        "None of the movies loaded so far match these filters. Click Load More to look further, or change the filters.",
+        "empty",
+      );
+    } else {
+      showStatus(
+        "No movies match your selected filters. Try changing them.",
+        "empty",
+      );
+    }
+  } else {
+    showStatus("");
+  }
+
+  updateLoadMoreButton();
+}
+
+export function showWatchlist() {
+  clearTimeout(state.searchTimer);
+  state.searchRequestId++;
+  state.currentView = "watchlist";
+
+  // Search session ends here: no stale text left in the search boxes
+  state.currentQuery = "";
+  searchInput.value = "";
+  navbarSearchInput.value = "";
+  state.hasSearchScrolled = false;
+  updateActiveNav(watchlistLink);
+  moviesHeading.textContent = "My Watchlist";
+  searchContainer.hidden = true;
+  filterControls.hidden = true;
+  loadMoreButton.hidden = true;
+  state.isLoadingMore = false;
+
+  state.allMovies = getWatchlist();
+  state.currentMovies = state.allMovies;
+  displayMovies(state.currentMovies, movieGrid);
+
+  if (state.currentMovies.length === 0) {
+    showStatus("Your watchlist is empty. Start adding movies!", "empty");
+  } else {
+    showStatus("");
+  }
+}
+
+function enterDiscoverView() {
+  clearTimeout(state.searchTimer);
+
+  // Coming from Watchlist: drop the saved-movies data so it can never show
+  // (or be filtered/toggled) inside the Discover view.
+  if (state.currentView === "watchlist") {
+    state.allMovies = [];
+    state.currentMovies = [];
+    displayMovies(state.currentMovies, movieGrid);
+  }
+
+  state.currentView = "discover";
+  updateActiveNav(discoverLink);
+  moviesHeading.textContent = "Trending Movies";
+  searchContainer.hidden = false;
+  filterControls.hidden = false;
+}
+
+export function showDiscover() {
+  enterDiscoverView();
+
+  searchInput.value = "";
+  navbarSearchInput.value = "";
+
+  genreFilter.value = "all";
+  sortSelect.value = "default";
+
+  state.hasSearchScrolled = false;
+
+  loadTrendingMovies();
+}
+
+export async function loadTrendingMovies() {
+  const currentRequestId = ++state.searchRequestId;
+  state.currentQuery = "";
+  state.currentPage = 0;
+  state.totalPages = 1;
+  state.isLoadingMore = false;
+  state.allMovies = [];
+  state.currentMovies = [];
+  updateLoadMoreButton();
+  showStatus("Loading trending movies...", "loading");
+
+  try {
+    const moviePage = await getTrendingMovies(1);
+
+    if (currentRequestId !== state.searchRequestId) {
+      return;
+    }
+
+    const genres = await getMovieGenres();
+
+    if (currentRequestId !== state.searchRequestId) {
+      return;
+    }
+
+    populateGenreFilter(genres);
+    state.allMovies = formatMovies(moviePage.results, genres);
+    state.currentPage = moviePage.page;
+    state.totalPages = Math.min(moviePage.totalPages, 500);
+    applyMovieControls();
+  } catch (error) {
+    if (currentRequestId === state.searchRequestId) {
+      showStatus("Something went wrong. Please try again.", "error");
+      console.error(error.message);
+    }
+  }
+}
+
+async function performMovieSearch(query, currentRequestId) {
+  showStatus("Searching for movies...", "loading");
+
+  try {
+    const moviePage = await searchMovies(query, 1);
+
+    if (currentRequestId !== state.searchRequestId) {
+      return;
+    }
+
+    const genres =
+      state.availableGenres.length > 0
+        ? state.availableGenres
+        : await getMovieGenres();
+
+    if (currentRequestId !== state.searchRequestId) {
+      return;
+    }
+
+    populateGenreFilter(genres);
+    state.allMovies = formatMovies(moviePage.results, genres);
+    state.currentPage = moviePage.page;
+    state.totalPages = Math.min(moviePage.totalPages, 500);
+    applyMovieControls();
+
+    if (state.allMovies.length === 0) {
+      showStatus(`No movies found for "${query}".`, "empty");
+    }
+  } catch (error) {
+    if (currentRequestId === state.searchRequestId) {
+      showStatus("Something went wrong. Please try again.", "error");
+      console.error(error.message);
+    }
+  }
+}
+
+async function loadMoreMovies() {
+  if (
+    state.isLoadingMore ||
+    state.currentView !== "discover" ||
+    state.currentPage >= state.totalPages ||
+    state.currentPage >= 500
+  ) {
+    return;
+  }
+
+  const currentRequestId = state.searchRequestId;
+  const nextPage = state.currentPage + 1;
+  state.isLoadingMore = true;
+  updateLoadMoreButton();
+  showStatus("Loading more movies...", "loading");
+
+  try {
+    const moviePage = state.currentQuery
+      ? await searchMovies(state.currentQuery, nextPage)
+      : await getTrendingMovies(nextPage);
+
+    if (currentRequestId !== state.searchRequestId) {
+      return;
+    }
+
+    const existingMovieIds = new Set(
+      state.allMovies.map(function (movie) {
+        return movie.id;
+      }),
+    );
+
+    const newMovies = formatMovies(
+      moviePage.results,
+      state.availableGenres,
+    ).filter(function (movie) {
+      if (existingMovieIds.has(movie.id)) {
+        return false;
+      }
+
+      existingMovieIds.add(movie.id);
+      return true;
+    });
+
+    state.allMovies = state.allMovies.concat(newMovies);
+    state.currentPage = moviePage.page;
+    state.totalPages = Math.min(moviePage.totalPages, 500);
+    applyMovieControls();
+
+    if (newMovies.length === 0 && state.currentPage < state.totalPages) {
+      showStatus(
+        "No new movies on this page. You can try loading more.",
+        "empty",
+      );
+    }
+  } catch (error) {
+    if (currentRequestId === state.searchRequestId) {
+      showStatus("Unable to load more movies. Please try again.", "error");
+      console.error("Failed to load more movies:", error.message);
+    }
+  } finally {
+    if (currentRequestId === state.searchRequestId) {
+      state.isLoadingMore = false;
+      updateLoadMoreButton();
+    }
+  }
+}
+
+function scrollToResultsOnce() {
+  if (state.hasSearchScrolled) {
+    return;
+  }
+
+  state.hasSearchScrolled = true;
+
+  const top = moviesSection.getBoundingClientRect().top;
+
+  // Already looking at Discover -> do not move the page at all
+  if (top < window.innerHeight * 0.5) {
+    return;
+  }
+
+  moviesSection.scrollIntoView({ behavior: "instant", block: "start" });
+}
+
+function handleSearch(rawValue, source, immediate = false) {
+  // keep both inputs in sync without firing fake events
+  if (source !== "main") {
+    searchInput.value = rawValue;
+  }
+
+  if (source !== "navbar") {
+    navbarSearchInput.value = rawValue;
+  }
+
+  const query = rawValue.trim();
+
+  clearTimeout(state.searchTimer);
+
+  if (state.currentView !== "discover") {
+    enterDiscoverView();
+  }
+
+  if (query === "") {
+    state.hasSearchScrolled = false;
+    state.currentQuery = "";
+    state.isLoadingMore = false;
+    moviesHeading.textContent = "Trending Movies";
+    updateLoadMoreButton();
+    loadTrendingMovies();
+    return;
+  }
+
+  const currentRequestId = ++state.searchRequestId;
+  state.isLoadingMore = false;
+  loadMoreButton.hidden = true;
+
+  state.currentQuery = query;
+  moviesHeading.textContent = "Search Results";
+  showStatus("Searching for movies...", "loading");
+
+  if (source === "navbar") {
+    scrollToResultsOnce();
+  }
+
+  state.searchTimer = setTimeout(
+    function () {
+      performMovieSearch(query, currentRequestId);
+    },
+    immediate ? 0 : 500,
+  );
+}
+
+export function initDiscover(onOpenDetails) {
+  movieGrid.addEventListener("click", function (event) {
+    const detailsButton = event.target.closest(".details-button");
+
+    if (detailsButton && movieGrid.contains(detailsButton)) {
+      onOpenDetails(detailsButton.dataset.movieId);
+      return;
+    }
+
+    const watchlistButton = event.target.closest(".watchlist-button");
+
+    if (!watchlistButton || !movieGrid.contains(watchlistButton)) {
+      return;
+    }
+
+    const movieId = Number(watchlistButton.dataset.movieId);
+
+    const movie = state.currentMovies.find(function (currentMovie) {
+      return currentMovie.id === movieId;
+    });
+
+    if (!movie) {
+      return;
+    }
+
+    const result = toggleWatchlist(movie);
+
+    if (!result) {
+      showStatus("Unable to update your watchlist. Please try again.", "error");
+      return;
+    }
+
+    if (state.currentView === "watchlist") {
+      showWatchlist();
+    } else {
+      displayMovies(state.currentMovies, movieGrid);
+
+      showStatus(
+        result.wasSaved
+          ? "Movie removed from watchlist."
+          : "Movie added to watchlist.",
+        "success",
+      );
+    }
+  });
+
+  genreFilter.addEventListener("change", function () {
+    if (state.currentView === "discover") {
+      applyMovieControls();
+    }
+  });
+
+  sortSelect.addEventListener("change", function () {
+    if (state.currentView === "discover") {
+      applyMovieControls();
+    }
+  });
+
+  searchInput.addEventListener("input", function () {
+    handleSearch(searchInput.value, "main");
+  });
+
+  navbarSearchInput.addEventListener("input", function () {
+    handleSearch(navbarSearchInput.value, "navbar");
+  });
+
+  navbarSearchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      handleSearch(navbarSearchInput.value, "navbar", true);
+    }
+  });
+
+  loadMoreButton.addEventListener("click", loadMoreMovies);
+}
