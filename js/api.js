@@ -1,6 +1,27 @@
 const PROXY_URL = "/api/tmdb";
 
-async function makeApiRequest(
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 100;
+
+const cache = new Map();
+
+export function clearApiCache() {
+  cache.clear();
+}
+
+async function fetchJson(url, errorMessage) {
+  const response = await fetch(url, {
+    headers: { accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    throw new Error(`${errorMessage}: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+function makeApiRequest(
   path,
   params = {},
   errorMessage = "TMDB request failed",
@@ -11,15 +32,28 @@ async function makeApiRequest(
     query.set(name, String(value));
   });
 
-  const response = await fetch(`${PROXY_URL}?${query}`, {
-    headers: { accept: "application/json" },
-  });
+  const key = query.toString();
+  const cached = cache.get(key);
 
-  if (!response.ok) {
-    throw new Error(`${errorMessage}: ${response.status}`);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.promise;
   }
 
-  return response.json();
+  const promise = fetchJson(`${PROXY_URL}?${query}`, errorMessage);
+
+  if (cache.size >= CACHE_MAX_ENTRIES) {
+    cache.delete(cache.keys().next().value);
+  }
+
+  cache.set(key, { promise, expiresAt: Date.now() + CACHE_TTL_MS });
+
+  promise.catch(function () {
+    if (cache.get(key)?.promise === promise) {
+      cache.delete(key);
+    }
+  });
+
+  return promise;
 }
 
 export async function getTrendingMovies(page = 1, timeWindow = "day") {
