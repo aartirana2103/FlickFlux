@@ -143,12 +143,19 @@ function applyMovieControls() {
   updateLoadMoreButton();
 }
 
+function abortSearch() {
+  if (state.searchController) {
+    state.searchController.abort();
+    state.searchController = null;
+  }
+}
+
 export function showWatchlist() {
   clearTimeout(state.searchTimer);
+  abortSearch();
   state.searchRequestId++;
   state.currentView = "watchlist";
 
-  // Search session ends here: no stale text left in the search boxes
   state.currentQuery = "";
   searchInput.value = "";
   navbarSearchInput.value = "";
@@ -174,8 +181,6 @@ export function showWatchlist() {
 function enterDiscoverView() {
   clearTimeout(state.searchTimer);
 
-  // Coming from Watchlist: drop the saved-movies data so it can never show
-  // (or be filtered/toggled) inside the Discover view.
   if (state.currentView === "watchlist") {
     state.allMovies = [];
     state.currentMovies = [];
@@ -204,6 +209,7 @@ export function showDiscover() {
 }
 
 export async function loadTrendingMovies() {
+  abortSearch();
   const currentRequestId = ++state.searchRequestId;
   state.currentQuery = "";
   state.currentPage = 0;
@@ -243,8 +249,13 @@ export async function loadTrendingMovies() {
 async function performMovieSearch(query, currentRequestId) {
   showStatus("Searching for movies...", "loading");
 
+  const controller = new AbortController();
+  state.searchController = controller;
+
   try {
-    const moviePage = await searchMovies(query, 1);
+    const moviePage = await searchMovies(query, 1, {
+      signal: controller.signal,
+    });
 
     if (currentRequestId !== state.searchRequestId) {
       return;
@@ -269,6 +280,10 @@ async function performMovieSearch(query, currentRequestId) {
       showStatus(`No movies found for "${query}".`, "empty");
     }
   } catch (error) {
+    if (error.name === "AbortError") {
+      return;
+    }
+
     if (currentRequestId === state.searchRequestId) {
       showStatus("Something went wrong. Please try again.", "error");
       console.error(error.message);

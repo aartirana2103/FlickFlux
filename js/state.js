@@ -12,4 +12,5 @@ export const state = {
   totalPages: 1,
   isLoadingMore: false,
   hasSearchScrolled: false,
+  searchController: null,
 };

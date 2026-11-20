@@ -9,9 +9,10 @@ export function clearApiCache() {
   cache.clear();
 }
 
-async function fetchJson(url, errorMessage) {
+async function fetchJson(url, errorMessage, signal) {
   const response = await fetch(url, {
     headers: { accept: "application/json" },
+    signal,
   });
 
   if (!response.ok) {
@@ -21,10 +22,19 @@ async function fetchJson(url, errorMessage) {
   return response.json();
 }
 
+function saveInCache(key, promise) {
+  if (cache.size >= CACHE_MAX_ENTRIES) {
+    cache.delete(cache.keys().next().value);
+  }
+
+  cache.set(key, { promise, expiresAt: Date.now() + CACHE_TTL_MS });
+}
+
 function makeApiRequest(
   path,
   params = {},
   errorMessage = "TMDB request failed",
+  signal,
 ) {
   const query = new URLSearchParams({ path });
 
@@ -39,19 +49,23 @@ function makeApiRequest(
     return cached.promise;
   }
 
-  const promise = fetchJson(`${PROXY_URL}?${query}`, errorMessage);
+  const promise = fetchJson(`${PROXY_URL}?${query}`, errorMessage, signal);
 
-  if (cache.size >= CACHE_MAX_ENTRIES) {
-    cache.delete(cache.keys().next().value);
+  if (signal) {
+    promise.then(
+      function (data) {
+        saveInCache(key, Promise.resolve(data));
+      },
+      function () {},
+    );
+  } else {
+    saveInCache(key, promise);
+    promise.catch(function () {
+      if (cache.get(key)?.promise === promise) {
+        cache.delete(key);
+      }
+    });
   }
-
-  cache.set(key, { promise, expiresAt: Date.now() + CACHE_TTL_MS });
-
-  promise.catch(function () {
-    if (cache.get(key)?.promise === promise) {
-      cache.delete(key);
-    }
-  });
 
   return promise;
 }
@@ -106,11 +120,12 @@ export async function getMovieGenres() {
   return data.genres;
 }
 
-export async function searchMovies(query, page = 1) {
+export async function searchMovies(query, page = 1, { signal } = {}) {
   const data = await makeApiRequest(
     "/search/movie",
     { query, page },
     "Search request failed",
+    signal,
   );
 
   return {
