@@ -1,6 +1,5 @@
-// Discover / Watchlist section: views, search, filters, sorting and Load More.
-
 import { getTrendingMovies, getMovieGenres, searchMovies } from "./api.js";
+import { updateUrl } from "./router.js";
 import {
   movieGrid,
   loadMoreButton,
@@ -81,6 +80,18 @@ function populateGenreFilter(genres) {
   genreFilter.value = genreStillExists ? previouslySelectedGenre : "all";
 }
 
+export async function ensureGenres() {
+  if (state.availableGenres.length > 0) {
+    return;
+  }
+
+  try {
+    populateGenreFilter(await getMovieGenres());
+  } catch (error) {
+    console.error("Failed to load genres:", error.message);
+  }
+}
+
 function applyMovieControls() {
   const selectedGenre = genreFilter.value;
   const selectedSort = sortSelect.value;
@@ -155,6 +166,7 @@ export function showWatchlist() {
   abortSearch();
   state.searchRequestId++;
   state.currentView = "watchlist";
+  updateUrl({ view: "watchlist", query: "" });
 
   state.currentQuery = "";
   searchInput.value = "";
@@ -205,6 +217,7 @@ export function showDiscover() {
 
   state.hasSearchScrolled = false;
 
+  updateUrl({ view: "discover", query: "" });
   loadTrendingMovies();
 }
 
@@ -367,7 +380,6 @@ function scrollToResultsOnce() {
 
   const top = moviesSection.getBoundingClientRect().top;
 
-  // Already looking at Discover -> do not move the page at all
   if (top < window.innerHeight * 0.5) {
     return;
   }
@@ -375,8 +387,7 @@ function scrollToResultsOnce() {
   moviesSection.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
-function handleSearch(rawValue, source, immediate = false) {
-  // keep both inputs in sync without firing fake events
+export function handleSearch(rawValue, source, immediate = false) {
   if (source !== "main") {
     searchInput.value = rawValue;
   }
@@ -399,6 +410,7 @@ function handleSearch(rawValue, source, immediate = false) {
     state.isLoadingMore = false;
     moviesHeading.textContent = "Trending Movies";
     updateLoadMoreButton();
+    updateUrl({ view: "discover", query: "" });
     loadTrendingMovies();
     return;
   }
@@ -417,6 +429,7 @@ function handleSearch(rawValue, source, immediate = false) {
 
   state.searchTimer = setTimeout(
     function () {
+      updateUrl({ view: "discover", query });
       performMovieSearch(query, currentRequestId);
     },
     immediate ? 0 : 500,
