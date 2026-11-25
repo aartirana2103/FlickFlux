@@ -3,6 +3,7 @@ import { updateUrl } from "./router.js";
 import {
   movieGrid,
   loadMoreButton,
+  scrollSentinel,
   searchInput,
   navbarSearchInput,
   searchContainer,
@@ -304,6 +305,37 @@ async function performMovieSearch(query, currentRequestId) {
   }
 }
 
+let infiniteScrollObserver;
+function canLoadMore() {
+  return !loadMoreButton.hidden && !state.isLoadingMore;
+}
+
+function initInfiniteScroll() {
+  if (!("IntersectionObserver" in window)) {
+    return;
+  }
+
+  infiniteScrollObserver = new IntersectionObserver(
+    function (entries) {
+      if (entries[0].isIntersecting && canLoadMore()) {
+        loadMoreMovies();
+      }
+    },
+    { rootMargin: "400px 0px" },
+  );
+
+  infiniteScrollObserver.observe(scrollSentinel);
+}
+
+function checkSentinelAgain() {
+  if (!infiniteScrollObserver || genreFilter.value !== "all") {
+    return;
+  }
+
+  infiniteScrollObserver.unobserve(scrollSentinel);
+  infiniteScrollObserver.observe(scrollSentinel);
+}
+
 async function loadMoreMovies() {
   if (
     state.isLoadingMore ||
@@ -358,6 +390,7 @@ async function loadMoreMovies() {
         "empty",
       );
     }
+    checkSentinelAgain();
   } catch (error) {
     if (currentRequestId === state.searchRequestId) {
       showStatus("Unable to load more movies. Please try again.", "error");
@@ -509,4 +542,5 @@ export function initDiscover(onOpenDetails) {
   });
 
   loadMoreButton.addEventListener("click", loadMoreMovies);
+   initInfiniteScroll();
 }

@@ -2,6 +2,7 @@
 export const exploreButton = document.getElementById("explore-btn");
 export const movieGrid = document.getElementById("movie-grid");
 export const loadMoreButton = document.getElementById("load-more-btn");
+export const scrollSentinel = document.getElementById("scroll-sentinel");
 export const searchInput = document.getElementById("search-input");
 export const navbarSearchInput = document.getElementById("navbar-search-input");
 export const searchContainer = document.getElementById("search-container");
