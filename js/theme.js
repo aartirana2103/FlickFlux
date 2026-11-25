@@ -1,5 +1,3 @@
-// Dark / light theme: remembered in localStorage.
-
 import { themeToggle } from "./dom.js";
 
 function initializeTheme() {
@@ -21,6 +19,10 @@ function applyTheme(theme, savePreference = true) {
   const isLightTheme = selectedTheme === "light";
   themeToggle.textContent = isLightTheme ? "🌙 Dark Mode" : "☀️ Light Mode";
   themeToggle.setAttribute("aria-pressed", String(isLightTheme));
+
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", isLightTheme ? "#f5f0e6" : "#080807");
 
   if (savePreference) {
     try {
