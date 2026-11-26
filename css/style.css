@@ -559,7 +559,7 @@ img {
     margin-bottom: 18px;
 }
 
-.movie-row-heading h2 {
+.movie-row-heading h3 {
     color: var(--text-primary);
     font-size: 21px;
     font-weight: 700; /* was 750; Arial has no 750 and fell back to 700 */
@@ -1690,7 +1690,7 @@ select:focus-visible {
         margin-bottom: 32px;
     }
 
-    .movie-row-heading h2 {
+    .movie-row-heading h3 {
         font-size: 18px;
     }
 
