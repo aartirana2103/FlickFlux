@@ -1,3 +1,7 @@
+/* =========================================
+   1. RESET & VARIABLES
+========================================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -19,6 +23,8 @@
     --accent: #d6b878;
     --accent-hover: #ecd49a;
     --accent-soft: rgba(214, 184, 120, 0.13);
+    --accent-contrast: #211707;
+    --accent-gradient: linear-gradient(135deg, #ecd49a, #c49e5a);
 
     --border-color: #342d20;
     --border-light: rgba(214, 184, 120, 0.25);
@@ -30,6 +36,9 @@
 
     --shadow-color: rgba(0, 0, 0, 0.55);
     --dialog-shadow: rgba(0, 0, 0, 0.85);
+
+    /* The hero is always dark, in both themes */
+    --hero-shade-rgb: 8, 8, 7;
 
     --transition: 0.3s ease;
 }
@@ -73,13 +82,10 @@ html {
 body {
     min-height: 100vh;
     overflow-x: hidden;
-
     background-color: var(--bg-primary);
     color: var(--text-primary);
-
     font-family: Arial, sans-serif;
     line-height: 1.6;
-
     transition:
         background-color var(--transition),
         color var(--transition);
@@ -110,9 +116,10 @@ img {
 
 ::selection {
     background-color: var(--accent);
-    color: #211707;
+    color: var(--accent-contrast);
 }
 
+/* Single source of truth for hiding elements */
 [hidden] {
     display: none !important;
 }
@@ -125,22 +132,16 @@ img {
     position: sticky;
     top: 0;
     z-index: 100;
-
     min-height: 76px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 30px;
     padding: 12px 5%;
-
     background-color: var(--navbar-bg);
     border-bottom: 1px solid var(--border-color);
-
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-
     transition: background-color var(--transition);
 }
 
@@ -148,13 +149,10 @@ img {
     display: flex;
     align-items: center;
     gap: 9px;
-
     color: var(--text-primary);
-
     font-size: 24px;
     font-weight: 800;
     letter-spacing: -1px;
-
     text-decoration: none;
     white-space: nowrap;
 }
@@ -162,20 +160,11 @@ img {
 .logo-icon {
     width: 35px;
     height: 35px;
-
     display: grid;
     place-items: center;
-
-    background: linear-gradient(
-        135deg,
-        #f0d99e,
-        #b8914d
-    );
-
-    color: #211707;
-
+    background: linear-gradient(135deg, #f0d99e, #b8914d);
+    color: var(--accent-contrast);
     border-radius: 10px;
-
     font-size: 21px;
     font-weight: 900;
 }
@@ -193,16 +182,11 @@ img {
 
 .nav-links a {
     position: relative;
-
     padding: 8px 0;
-
     color: var(--text-secondary);
-
     font-size: 14px;
     font-weight: 600;
-
     text-decoration: none;
-
     transition: color var(--transition);
 }
 
@@ -214,14 +198,11 @@ img {
 
 .nav-links a.active::after {
     content: "";
-
     position: absolute;
     bottom: 0;
     left: 0;
-
     width: 100%;
     height: 2px;
-
     background-color: var(--accent);
     border-radius: 5px;
 }
@@ -235,18 +216,13 @@ img {
 .navbar-search {
     min-width: 200px;
     width: 260px;
-
     display: flex;
     align-items: center;
     gap: 10px;
-
     padding: 9px 13px;
-
     background-color: var(--bg-elevated);
-
     border: 1px solid var(--border-color);
     border-radius: 9px;
-
     transition: border-color var(--transition);
 }
 
@@ -263,13 +239,10 @@ img {
 
 .navbar-search input {
     width: 100%;
-
     background: transparent;
     color: var(--text-primary);
-
     border: none;
     outline: none;
-
     font-size: 13px;
 }
 
@@ -279,18 +252,13 @@ img {
 
 #theme-toggle {
     padding: 9px 13px;
-
     background-color: var(--bg-elevated);
     color: var(--text-primary);
-
     border: 1px solid var(--border-color);
     border-radius: 8px;
-
     font-size: 12px;
     font-weight: 600;
-
     white-space: nowrap;
-
     transition: border-color var(--transition);
 }
 
@@ -299,7 +267,7 @@ img {
 }
 
 /* =========================================
-   4. CINEMATIC HERO
+   4. HERO / FEATURED CAROUSEL
 ========================================= */
 
 .hero {
@@ -309,24 +277,16 @@ img {
 
 .hero-carousel {
     position: relative;
-
     height: min(68vh, 690px);
     min-height: 540px;
-
     overflow: hidden;
-
     background:
         radial-gradient(
             circle at 75% 30%,
             rgba(214, 184, 120, 0.18),
             transparent 40%
         ),
-        linear-gradient(
-            120deg,
-            #17130c,
-            #080807
-        );
-
+        linear-gradient(120deg, #17130c, #080807);
     border: 1px solid var(--border-light);
     border-top: none;
     border-radius: 0 0 18px 18px;
@@ -334,7 +294,6 @@ img {
 
 .hero-slide {
     position: relative;
-
     width: 100%;
     height: 100%;
     min-height: inherit;
@@ -343,17 +302,14 @@ img {
 .hero-backdrop {
     position: absolute;
     inset: 0;
-
+    display: block;
     width: 100%;
     height: 100%;
-
     object-fit: cover;
-    object-position: center 35%;
-
+    object-position: center center;
     opacity: 0.85;
-
     transition:
-        opacity 0.5s ease,
+        opacity 0.45s ease,
         transform 7s ease;
 }
 
@@ -361,46 +317,44 @@ img {
     transform: scale(1.035);
 }
 
+.hero-backdrop.is-changing {
+    opacity: 0;
+}
+
 .hero-overlay {
     position: absolute;
     inset: 0;
-
     background:
         linear-gradient(
             90deg,
-            rgba(8, 8, 7, 0.98) 0%,
-            rgba(8, 8, 7, 0.87) 33%,
-            rgba(8, 8, 7, 0.45) 68%,
-            rgba(8, 8, 7, 0.12) 100%
+            rgba(var(--hero-shade-rgb), 0.98) 0%,
+            rgba(var(--hero-shade-rgb), 0.87) 33%,
+            rgba(var(--hero-shade-rgb), 0.45) 68%,
+            rgba(var(--hero-shade-rgb), 0.12) 100%
         ),
-        linear-gradient(
-            0deg,
-            rgba(8, 8, 7, 0.85),
-            transparent 60%
-        );
+        linear-gradient(0deg, rgba(var(--hero-shade-rgb), 0.85), transparent 60%);
 }
 
 .hero-content {
     position: absolute;
     z-index: 2;
-
     top: 50%;
     left: 7%;
-
     width: min(550px, 60%);
-
     transform: translateY(-50%);
+    transition: opacity 0.35s ease;
+}
+
+.hero-content.is-changing {
+    opacity: 0;
 }
 
 .hero-featured-label {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-
     margin-bottom: 23px;
-
     color: var(--accent);
-
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -409,18 +363,14 @@ img {
 .featured-dot {
     width: 8px;
     height: 8px;
-
     background-color: var(--accent);
     border-radius: 50%;
-
     box-shadow: 0 0 12px var(--accent);
 }
 
 .hero-tag {
     margin-bottom: 12px;
-
     color: var(--accent);
-
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -428,9 +378,7 @@ img {
 
 .hero h1 {
     margin-bottom: 18px;
-
     color: #ffffff;
-
     font-size: clamp(34px, 4.5vw, 60px);
     font-weight: 800;
     line-height: 1.12;
@@ -439,11 +387,8 @@ img {
 
 .hero-description {
     max-width: 480px;
-
     margin-bottom: 22px;
-
     color: rgba(255, 255, 255, 0.8);
-
     font-size: 15px;
     line-height: 1.8;
 }
@@ -453,11 +398,8 @@ img {
     flex-wrap: wrap;
     align-items: center;
     gap: 17px;
-
     margin-bottom: 27px;
-
     color: #ffffff;
-
     font-size: 13px;
     font-weight: 600;
 }
@@ -474,27 +416,18 @@ img {
 
 .hero-actions button {
     min-width: 145px;
-
     padding: 12px 21px;
-
     border-radius: 8px;
-
     font-size: 13px;
     font-weight: 700;
-
     transition:
         transform var(--transition),
         background-color var(--transition);
 }
 
 .hero-primary-button {
-    background: linear-gradient(
-        135deg,
-        #ecd49a,
-        #c49e5a
-    );
-
-    color: #211707;
+    background: var(--accent-gradient);
+    color: var(--accent-contrast);
     border: 1px solid var(--accent);
 }
 
@@ -506,9 +439,7 @@ img {
 .hero-secondary-button {
     background-color: rgba(255, 255, 255, 0.08);
     color: #ffffff;
-
     border: 1px solid rgba(255, 255, 255, 0.55);
-
     backdrop-filter: blur(8px);
 }
 
@@ -520,10 +451,8 @@ img {
 .hero-carousel-controls {
     position: absolute;
     z-index: 3;
-
     right: 5%;
     bottom: 35px;
-
     display: flex;
     align-items: center;
     gap: 15px;
@@ -532,24 +461,19 @@ img {
 .carousel-arrow {
     width: 38px;
     height: 38px;
-
     display: grid;
     place-items: center;
-
     background-color: rgba(15, 15, 12, 0.75);
     color: #ffffff;
-
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 50%;
-
     font-size: 14px;
-
     transition: all var(--transition);
 }
 
 .carousel-arrow:hover {
     background-color: var(--accent);
-    color: #211707;
+    color: var(--accent-contrast);
     border-color: var(--accent);
 }
 
@@ -562,14 +486,10 @@ img {
 .hero-indicator {
     width: 8px;
     height: 8px;
-
     padding: 0;
-
     background-color: rgba(255, 255, 255, 0.4);
-
     border: none;
     border-radius: 10px;
-
     transition: all var(--transition);
 }
 
@@ -579,7 +499,26 @@ img {
 }
 
 /* =========================================
-   5. STREAMING CATALOGUE
+   5. SHARED CARD BASE
+   Only properties that are identical across
+   .movie-card, .streaming-movie-card and
+   .similar-movie-card live here. Radius,
+   layout and hover effects stay per component.
+========================================= */
+
+.movie-card,
+.streaming-movie-card,
+.similar-movie-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+}
+
+/* =========================================
+   6. STREAMING CATALOGUE
 ========================================= */
 
 .streaming-catalogue {
@@ -596,9 +535,7 @@ img {
 
 .catalogue-intro h2 {
     margin-bottom: 8px;
-
     color: var(--text-primary);
-
     font-size: clamp(27px, 3vw, 36px);
     font-weight: 800;
     letter-spacing: -1px;
@@ -606,7 +543,6 @@ img {
 
 .catalogue-intro p {
     max-width: 550px;
-
     color: var(--text-secondary);
     font-size: 14px;
 }
@@ -619,26 +555,21 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 20px;
     margin-bottom: 18px;
 }
 
 .movie-row-heading h2 {
     color: var(--text-primary);
-
     font-size: 21px;
-    font-weight: 750;
+    font-weight: 700; /* was 750; Arial has no 750 and fell back to 700 */
     letter-spacing: -0.4px;
 }
 
 .row-eyebrow {
     display: block;
-
     margin-bottom: 3px;
-
     color: var(--accent);
-
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -653,24 +584,19 @@ img {
 .row-arrow {
     width: 34px;
     height: 34px;
-
     display: grid;
     place-items: center;
-
     background-color: var(--bg-elevated);
     color: var(--text-primary);
-
     border: 1px solid var(--border-color);
     border-radius: 50%;
-
     font-size: 13px;
-
     transition: all var(--transition);
 }
 
 .row-arrow:hover:not(:disabled) {
     background-color: var(--accent);
-    color: #211707;
+    color: var(--accent-contrast);
     border-color: var(--accent);
 }
 
@@ -682,15 +608,11 @@ img {
 .movie-carousel {
     display: flex;
     gap: 17px;
-
     overflow-x: auto;
     overflow-y: hidden;
-
     padding: 5px 2px 18px;
-
     scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
-
     scrollbar-width: thin;
     scrollbar-color: var(--accent) var(--bg-secondary);
 }
@@ -714,19 +636,12 @@ img {
     scroll-snap-align: start;
 }
 
-/* Cards created for streaming rows */
+/* Streaming cards */
 
 .streaming-movie-card {
     position: relative;
-
-    min-width: 0;
-    overflow: hidden;
-
-    background-color: var(--bg-card);
-
-    border: 1px solid var(--border-color);
+    height: 100%;
     border-radius: 11px;
-
     transition:
         transform var(--transition),
         border-color var(--transition),
@@ -735,20 +650,16 @@ img {
 
 .streaming-movie-card:hover {
     transform: translateY(-6px);
-
     border-color: var(--accent);
-
     box-shadow: 0 12px 30px var(--shadow-color);
 }
 
 .streaming-movie-card img {
     display: block;
-
+    flex-shrink: 0;
     width: 100%;
     aspect-ratio: 2 / 3;
-
     object-fit: cover;
-
     transition: transform 0.5s ease;
 }
 
@@ -757,31 +668,80 @@ img {
 }
 
 .streaming-movie-info {
-    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 12px;
 }
 
 .streaming-movie-info h3 {
-    overflow: hidden;
-
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-
-    min-height: 38px;
-    margin-bottom: 7px;
-
+    min-height: 40px;
+    margin-bottom: 10px;
     color: var(--text-primary);
     font-size: 13px;
     line-height: 1.5;
 }
 
-.streaming-movie-info p {
+/* Rating is a <p class="streaming-movie-rating"> (see ui.js) */
+.streaming-movie-info .streaming-movie-rating {
+    margin-top: auto;
+    margin-bottom: 4px;
     color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.streaming-watchlist-button {
+    width: 100%;
+    min-height: 35px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--accent-gradient);
+    color: var(--accent-contrast);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
     font-size: 11px;
+    font-weight: 700;
+    transition:
+        background-color var(--transition),
+        transform var(--transition),
+        box-shadow var(--transition);
+}
+
+.streaming-watchlist-button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px var(--shadow-color);
+}
+
+.streaming-watchlist-button:active {
+    transform: translateY(0);
+}
+
+/* Title button inside cards (keyboard access).
+   Owns the 2-line clamp for streaming titles. */
+
+.card-open-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.streaming-movie-info h3 .card-open-button {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    width: 100%;
 }
 
 /* =========================================
-   6. DISCOVER / MOVIES SECTION
+   7. DISCOVER SECTION
 ========================================= */
 
 .movies-section {
@@ -795,15 +755,12 @@ img {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-
     margin-bottom: 27px;
 }
 
 .section-eyebrow {
     margin-bottom: 7px;
-
     color: var(--accent);
-
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -811,7 +768,6 @@ img {
 
 .movies-section h2 {
     color: var(--text-primary);
-
     font-size: clamp(25px, 3vw, 33px);
     font-weight: 800;
     letter-spacing: -0.7px;
@@ -824,7 +780,7 @@ img {
 }
 
 /* =========================================
-   7. SEARCH
+   8. SEARCH & FILTERS
 ========================================= */
 
 .search-container {
@@ -832,19 +788,11 @@ img {
     margin-bottom: 22px;
 }
 
-.search-container[hidden],
-.filter-controls[hidden] {
-    display: none;
-}
-
 .search-container label,
 .filter-group label {
     display: block;
-
     margin-bottom: 7px;
-
     color: var(--text-secondary);
-
     font-size: 12px;
     font-weight: 600;
 }
@@ -852,19 +800,13 @@ img {
 .search-container input,
 .filter-group select {
     width: 100%;
-
     padding: 12px 15px;
-
     background-color: var(--bg-secondary);
     color: var(--text-primary);
-
     border: 1px solid var(--border-color);
     border-radius: 8px;
-
     outline: none;
-
     font-size: 13px;
-
     transition:
         border-color var(--transition),
         box-shadow var(--transition);
@@ -880,17 +822,11 @@ img {
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* =========================================
-   8. FILTERS
-========================================= */
-
 .catalogue-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 20px;
-
     margin-bottom: 25px;
 }
 
@@ -920,14 +856,10 @@ img {
     display: flex;
     align-items: center;
     gap: 12px;
-
     min-height: 0;
-
     margin-bottom: 20px;
-
     color: var(--text-secondary);
     font-size: 14px;
-
     animation: fade-in 0.25s ease;
 }
 
@@ -941,42 +873,30 @@ img {
 
 #status-message.loading::before {
     content: "";
-
     width: 18px;
     height: 18px;
-
     flex-shrink: 0;
-
     border: 3px solid var(--border-color);
     border-top-color: var(--accent);
     border-radius: 50%;
-
     animation: spin 0.8s linear infinite;
 }
 
 #status-message.empty {
     min-height: 80px;
-
     justify-content: center;
-
     padding: 20px;
-
     background-color: var(--bg-secondary);
-
     border: 1px solid var(--border-color);
     border-radius: 10px;
-
     text-align: center;
 }
 
 #status-message.error {
     padding: 15px;
-
     background-color: rgba(255, 119, 119, 0.08);
-
     border: 1px solid rgba(255, 119, 119, 0.3);
     border-radius: 8px;
-
     color: var(--error-color);
 }
 
@@ -985,43 +905,20 @@ img {
 }
 
 /* =========================================
-   10. MOVIE GRID
+   10. MOVIE GRID & CARDS
 ========================================= */
 
 .movie-grid {
     display: grid;
-
-    grid-template-columns: repeat(
-        auto-fill,
-        minmax(min(100%, 190px), 1fr)
-    );
-
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
     gap: 23px;
 }
 
-/* =========================================
-   11. MOVIE CARDS
-========================================= */
-
 .movie-card {
     position: relative;
-
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    overflow: hidden;
-
-    background-color: var(--bg-card);
-
-    border: 1px solid var(--border-color);
     border-radius: 12px;
-
     color: var(--text-primary);
-
     box-shadow: 0 4px 15px var(--shadow-color);
-
     transition:
         transform var(--transition),
         border-color var(--transition),
@@ -1030,22 +927,16 @@ img {
 
 .movie-card:hover {
     transform: translateY(-6px);
-
     border-color: var(--accent);
-
     box-shadow: 0 15px 35px var(--shadow-color);
 }
 
 .movie-poster {
     display: block;
-
     width: 100%;
     aspect-ratio: 2 / 3;
-
     object-fit: cover;
-
     background-color: var(--bg-elevated);
-
     transition: transform 0.5s ease;
 }
 
@@ -1055,10 +946,8 @@ img {
 
 .movie-info {
     flex: 1;
-
     display: flex;
     flex-direction: column;
-
     padding: 14px;
 }
 
@@ -1066,15 +955,11 @@ img {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-
+    line-clamp: 2;
     overflow: hidden;
-
     min-height: 48px;
-
     margin-bottom: 7px;
-
     color: var(--text-primary);
-
     font-size: 15px;
     font-weight: 700;
     line-height: 1.5;
@@ -1082,102 +967,81 @@ img {
 
 .movie-info p {
     margin-top: 6px;
-
     color: var(--text-secondary);
-
     font-size: 12px;
     line-height: 1.5;
 }
 
-.movie-info p:nth-of-type(2) {
+/* Two-class selectors so they beat `.movie-info p` (0,1,1) */
+
+.movie-info .movie-rating {
     color: var(--accent);
 }
 
-.movie-info p:nth-of-type(3) {
+.movie-info .movie-genre {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-
+    line-clamp: 2;
     overflow: hidden;
-
     min-height: 36px;
 }
 
 /* =========================================
-   12. MOVIE BUTTONS
+   11. BUTTONS
 ========================================= */
 
 .details-button,
 .watchlist-button {
     width: 100%;
-
     padding: 10px 12px;
-
     border-radius: 7px;
-
     font-size: 12px;
     font-weight: 700;
-
     transition: all var(--transition);
 }
 
 .details-button {
     margin-top: auto;
-
     background-color: transparent;
     color: var(--accent);
-
     border: 1px solid var(--accent);
 }
 
 .details-button:hover {
     background-color: var(--accent);
-    color: #211707;
-
+    color: var(--accent-contrast);
     transform: translateY(-2px);
 }
 
 .watchlist-button {
     margin-top: 9px;
-
-    background: linear-gradient(
-        135deg,
-        #ecd49a,
-        #c49e5a
-    );
-
-    color: #211707;
+    background: var(--accent-gradient);
+    color: var(--accent-contrast);
     border: 1px solid var(--accent);
 }
 
 .watchlist-button:hover {
     background-color: var(--accent-hover);
     border-color: var(--accent-hover);
-
     transform: translateY(-2px);
 }
 
 /* =========================================
-   13. LOAD MORE
+   12. LOAD MORE
 ========================================= */
 
 .load-more-button {
     display: block;
-
     min-width: 190px;
-
     margin: 40px auto 10px;
     padding: 13px 24px;
-
     background-color: var(--accent);
-    color: #211707;
-
+    color: var(--accent-contrast);
     border: 1px solid var(--accent);
     border-radius: 8px;
-
     font-size: 13px;
     font-weight: 700;
-
     transition: all var(--transition);
 }
 
@@ -1190,38 +1054,27 @@ img {
     opacity: 0.7;
 }
 
-.load-more-button[hidden] {
-    display: none;
-}
-
 #scroll-sentinel {
     height: 1px;
 }
 
 /* =========================================
-   14. FOOTER
+   13. FOOTER
 ========================================= */
 
 .site-footer {
     padding: 35px 5%;
-
     background-color: var(--bg-secondary);
-
     border-top: 1px solid var(--border-color);
-
     text-align: center;
 }
 
 .footer-logo {
     display: inline-block;
-
     margin-bottom: 7px;
-
     color: var(--text-primary);
-
     font-size: 22px;
     font-weight: 800;
-
     text-decoration: none;
 }
 
@@ -1230,35 +1083,41 @@ img {
     font-size: 13px;
 }
 
-.site-footer .tmdb-attribution {
+.tmdb-credits {
     margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.tmdb-logo {
+    display: block;
+    height: 14px;
+    width: auto;
+}
+
+.site-footer .tmdb-attribution {
     font-size: 11px;
 }
 
 /* =========================================
-   15. MOVIE DETAILS DIALOG
+   14. MOVIE DETAILS DIALOG
 ========================================= */
 
 .movie-dialog {
     position: fixed;
-
     width: min(900px, calc(100% - 32px));
     max-width: 900px;
-
     max-height: 90vh;
-
     margin: auto;
     padding: 0;
-
     overflow-x: hidden;
     overflow-y: auto;
-
     background-color: var(--bg-secondary);
     color: var(--text-primary);
-
     border: 1px solid var(--border-color);
     border-radius: 16px;
-
     box-shadow: 0 25px 80px var(--dialog-shadow);
 }
 
@@ -1277,18 +1136,11 @@ img {
 
 .dialog-backdrop {
     display: block;
-
     width: 100%;
     aspect-ratio: 16 / 9;
-
     object-fit: cover;
     object-position: center;
-
     background-color: var(--bg-card);
-}
-
-.dialog-backdrop[hidden] {
-    display: none;
 }
 
 #dialog-loading,
@@ -1306,35 +1158,26 @@ img {
     color: var(--error-color);
 }
 
-#dialog-loading[hidden],
-#dialog-error[hidden] {
-    display: none;
-}
-
 .dialog-info {
     position: relative;
     z-index: 1;
-
     padding: 20px 35px 30px;
 }
 
 .dialog-info h2 {
     margin-bottom: 12px;
-
     font-size: clamp(25px, 4vw, 38px);
     line-height: 1.2;
 }
 
 #dialog-tagline {
     margin-bottom: 20px;
-
     color: var(--accent);
     font-style: italic;
 }
 
 #dialog-overview {
     margin-bottom: 25px;
-
     color: var(--text-secondary);
     line-height: 1.8;
 }
@@ -1343,18 +1186,14 @@ img {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-
     margin-bottom: 22px;
 }
 
 .dialog-metadata p {
     padding: 8px 13px;
-
     background-color: var(--bg-card);
-
     border: 1px solid var(--border-color);
     border-radius: 8px;
-
     color: var(--text-primary);
     font-size: 12px;
 }
@@ -1364,45 +1203,32 @@ img {
     font-size: 13px;
 }
 
-/* =========================================
-   16. CLOSE DIALOG
-========================================= */
-
 .close-dialog {
     position: absolute;
     top: 15px;
     right: 15px;
     z-index: 5;
-
     width: 42px;
     height: 42px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     background-color: rgba(11, 11, 9, 0.88);
     color: white;
-
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 50%;
-
     font-size: 28px;
     line-height: 1;
-
     transition: all var(--transition);
 }
 
 .close-dialog:hover {
     background-color: var(--accent);
-    color: #211707;
-
+    color: var(--accent-contrast);
     transform: rotate(90deg);
 }
 
-/* =========================================
-   17. TRAILER
-========================================= */
+/* Shared padding and headings for dialog sections */
 
 .trailer-section,
 .cast-section,
@@ -1419,18 +1245,18 @@ img {
     font-size: 21px;
 }
 
+/* =========================================
+   15. TRAILER
+========================================= */
+
 #trailer-container {
     width: 100%;
     aspect-ratio: 16 / 9;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     overflow: hidden;
-
     background-color: var(--bg-card);
-
     border: 1px solid var(--border-color);
     border-radius: 12px;
 }
@@ -1441,10 +1267,6 @@ img {
     border: none;
 }
 
-#movie-trailer[hidden] {
-    display: none;
-}
-
 #trailer-message {
     padding: 20px;
     color: var(--text-secondary);
@@ -1452,37 +1274,27 @@ img {
 }
 
 /* =========================================
-   18. CAST & CREW
+   16. CAST & CREW
 ========================================= */
 
 .cast-grid {
     display: grid;
-
-    grid-template-columns: repeat(
-        auto-fill,
-        minmax(120px, 1fr)
-    );
-
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: 16px;
 }
 
 .cast-card {
     overflow: hidden;
-
     background-color: var(--bg-card);
-
     border: 1px solid var(--border-color);
     border-radius: 10px;
 }
 
 .cast-profile {
     display: block;
-
     width: 100%;
     aspect-ratio: 2 / 3;
-
     object-fit: cover;
-
     background-color: var(--bg-primary);
 }
 
@@ -1501,7 +1313,7 @@ img {
 }
 
 /* =========================================
-   19. REVIEWS
+   17. REVIEWS
 ========================================= */
 
 .reviews-container {
@@ -1512,9 +1324,7 @@ img {
 
 .review-card {
     padding: 18px;
-
     background-color: var(--bg-card);
-
     border: 1px solid var(--border-color);
     border-radius: 12px;
 }
@@ -1524,7 +1334,6 @@ img {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-
     margin-bottom: 12px;
 }
 
@@ -1541,7 +1350,6 @@ img {
 
 .review-date {
     margin-bottom: 12px;
-
     color: var(--text-secondary);
     font-size: 11px;
 }
@@ -1556,10 +1364,8 @@ img {
 .review-link,
 .review-read-more {
     display: inline-block;
-
     color: var(--accent);
     font-size: 12px;
-
     text-decoration: none;
 }
 
@@ -1570,10 +1376,8 @@ img {
 
 .review-read-more {
     padding: 0;
-
     background: none;
     border: none;
-
     cursor: pointer;
 }
 
@@ -1582,83 +1386,64 @@ img {
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
-
     margin-top: 14px;
 }
 
 /* =========================================
-   20. SIMILAR MOVIES
+   18. SIMILAR MOVIES
 ========================================= */
 
 .similar-movies-grid {
     display: grid;
-
-    grid-template-columns: repeat(
-        auto-fill,
-        minmax(125px, 1fr)
-    );
-
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
     gap: 16px;
 }
 
 .similar-movie-card {
-    min-width: 0;
-    overflow: hidden;
-
-    background-color: var(--bg-card);
-
-    border: 1px solid var(--border-color);
+    height: 100%;
     border-radius: 10px;
-
     transition: all var(--transition);
 }
 
 .similar-movie-card:hover {
     transform: translateY(-4px);
-
     border-color: var(--accent);
-
     box-shadow: 0 8px 20px var(--shadow-color);
 }
 
 .similar-movie-poster {
     display: block;
-
+    flex-shrink: 0;
     width: 100%;
     aspect-ratio: 2 / 3;
-
     object-fit: cover;
-
     background-color: var(--bg-primary);
 }
 
 .similar-movie-card h4 {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    min-height: 48px;
     padding: 10px 10px 6px;
-
     color: var(--text-primary);
-
     font-size: 12px;
     line-height: 1.4;
-
     overflow-wrap: anywhere;
 }
 
 .similar-watchlist-button {
+    flex-shrink: 0;
     width: calc(100% - 16px);
     min-height: 32px;
-
-    margin: 4px 8px 10px;
+    margin: auto 8px 10px;
     padding: 7px 5px;
-
     background-color: var(--accent);
-    color: #211707;
-
+    color: var(--accent-contrast);
     border: 1px solid var(--accent);
     border-radius: 6px;
-
     font-size: 10px;
     font-weight: 700;
-
     transition: all var(--transition);
 }
 
@@ -1668,7 +1453,7 @@ img {
 }
 
 /* =========================================
-   21. ANIMATIONS
+   19. ANIMATIONS
 ========================================= */
 
 @keyframes spin {
@@ -1702,7 +1487,7 @@ img {
 }
 
 /* =========================================
-   22. KEYBOARD FOCUS
+   20. ACCESSIBILITY
 ========================================= */
 
 button:focus-visible,
@@ -1716,16 +1501,34 @@ select:focus-visible {
 .close-dialog:focus-visible,
 .details-button:focus-visible,
 .watchlist-button:focus-visible,
-.similar-watchlist-button:focus-visible {
+.similar-watchlist-button:focus-visible,
+.streaming-watchlist-button:focus-visible,
+.card-open-button:focus-visible {
     outline-offset: 3px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    /* Hero fades and zoom are removed entirely */
+    .hero-backdrop,
+    .hero-content {
+        transition: none !important;
+    }
+}
+
 /* =========================================
-   23. TABLET
+   21. RESPONSIVE: TABLET (max-width: 900px)
 ========================================= */
 
 @media (max-width: 900px) {
-
     .navbar {
         gap: 18px;
     }
@@ -1749,11 +1552,7 @@ select:focus-visible {
     }
 
     .movie-grid {
-        grid-template-columns: repeat(
-            auto-fill,
-            minmax(min(100%, 175px), 1fr)
-        );
-
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr));
         gap: 18px;
     }
 
@@ -1763,17 +1562,14 @@ select:focus-visible {
 }
 
 /* =========================================
-   24. MOBILE
+   22. RESPONSIVE: MOBILE (max-width: 600px)
 ========================================= */
 
 @media (max-width: 600px) {
-
     .navbar {
         position: relative;
-
         flex-wrap: wrap;
         gap: 12px;
-
         padding: 13px 5%;
     }
 
@@ -1789,9 +1585,7 @@ select:focus-visible {
 
     .nav-links {
         order: 3;
-
         width: 100%;
-
         justify-content: space-between;
         gap: 12px;
     }
@@ -1807,7 +1601,6 @@ select:focus-visible {
     .navbar-search {
         width: min(42vw, 190px);
         min-width: 0;
-
         padding: 8px;
     }
 
@@ -1827,31 +1620,23 @@ select:focus-visible {
     .hero-carousel {
         min-height: 540px;
         height: 68vh;
-
         border-radius: 0;
     }
 
-    .hero-backdrop {
-        object-position: center;
-    }
-
     .hero-overlay {
-        background:
-            linear-gradient(
-                0deg,
-                rgba(8, 8, 7, 0.98) 0%,
-                rgba(8, 8, 7, 0.8) 55%,
-                rgba(8, 8, 7, 0.2) 100%
-            );
+        background: linear-gradient(
+            0deg,
+            rgba(var(--hero-shade-rgb), 0.98) 0%,
+            rgba(var(--hero-shade-rgb), 0.8) 55%,
+            rgba(var(--hero-shade-rgb), 0.2) 100%
+        );
     }
 
     .hero-content {
         top: auto;
         bottom: 90px;
         left: 6%;
-
         width: 88%;
-
         transform: none;
     }
 
@@ -2002,7 +1787,6 @@ select:focus-visible {
     .close-dialog {
         top: 10px;
         right: 10px;
-
         width: 36px;
         height: 36px;
     }
@@ -2021,11 +1805,7 @@ select:focus-visible {
         font-size: 18px;
     }
 
-    .cast-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
+    .cast-grid,
     .similar-movies-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
@@ -2038,11 +1818,10 @@ select:focus-visible {
 }
 
 /* =========================================
-   25. SMALL MOBILE
+   23. RESPONSIVE: SMALL MOBILE (max-width: 380px)
 ========================================= */
 
 @media (max-width: 380px) {
-
     .navbar {
         align-items: flex-start;
     }
@@ -2079,248 +1858,5 @@ select:focus-visible {
 
     .movie-carousel > * {
         flex-basis: 125px;
-    }
-}
-
-/* =========================================
-   27. CINEMATIC HERO TRANSITIONS
-========================================= */
-
-/* Smooth backdrop fade */
-
-.hero-backdrop {
-    position: absolute;
-    inset: 0;
-
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-    object-position: center center;
-
-    opacity: 0.85;
-
-    transition:
-        opacity 0.45s ease,
-        transform 7s ease;
-}
-
-.hero-backdrop.is-changing {
-    opacity: 0;
-}
-
-.hero-carousel:hover .hero-backdrop {
-    transform: scale(1.035);
-}
-
-/* Smooth hero text transitions */
-
-.hero-content {
-    transition: opacity 0.35s ease;
-}
-
-.hero-content.is-changing {
-    opacity: 0;
-}
-
-/* Keep transitions accessible */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .hero-backdrop,
-    .hero-content {
-        transition: none !important;
-    }
-}
-
-
-/* =========================================
-   28. STREAMING WATCHLIST BUTTONS
-========================================= */
-
-.streaming-watchlist-button {
-    width: 100%;
-    min-height: 35px;
-
-    margin-top: 8px;
-    padding: 8px 10px;
-
-    background: linear-gradient(
-        135deg,
-        #ecd49a,
-        #c49e5a
-    );
-
-    color: #211707;
-
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-
-    font-size: 11px;
-    font-weight: 700;
-
-    transition:
-        background-color var(--transition),
-        transform var(--transition),
-        box-shadow var(--transition);
-}
-
-.streaming-watchlist-button:hover {
-    background: var(--accent-hover);
-
-    transform: translateY(-2px);
-
-    box-shadow: 0 5px 14px var(--shadow-color);
-}
-
-.streaming-watchlist-button:active {
-    transform: translateY(0);
-}
-
-.streaming-watchlist-button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-
-/* =========================================
-   STREAMING CARD LAYOUT IMPROVEMENTS
-========================================= */
-
-.streaming-movie-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.streaming-movie-card img {
-    flex-shrink: 0;
-}
-
-.streaming-movie-info {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: 12px;
-}
-
-.streaming-movie-info h3 {
-    min-height: 40px;
-    margin-bottom: 10px;
-
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-
-    overflow: hidden;
-
-    line-height: 1.5;
-}
-
-.streaming-movie-info p {
-    margin-top: auto;
-    margin-bottom: 4px;
-    font-size: 12px;
-}
-
-/* =========================================
-   SIMILAR MOVIES CARD ALIGNMENT
-========================================= */
-
-.similar-movie-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.similar-movie-poster {
-    flex-shrink: 0;
-}
-
-.similar-movie-card h4 {
-    min-height: 48px;
-    flex: 1;
-
-    display: flex;
-    align-items: flex-start;
-}
-
-.similar-watchlist-button {
-    margin-top: auto;
-    flex-shrink: 0;
-}
-
-/* =========================================
-   CARD TITLE BUTTON (keyboard access)
-========================================= */
-
-.card-open-button {
-    padding: 0;
-    border: 0;
-    background: none;
-
-    color: inherit;
-    font: inherit;
-    line-height: inherit;
-    text-align: left;
-
-    cursor: pointer;
-}
-
-.streaming-movie-info h3 {
-    display: block;
-    overflow: visible;
-}
-
-.streaming-movie-info h3 .card-open-button {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-
-    width: 100%;
-}
-
-.card-open-button:focus-visible {
-    outline-offset: 3px;
-}
-
-/*  TMDB Logo */
-
-.tmdb-credits {
-    margin-top: 18px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-.tmdb-logo {
-    display: block;
-
-    height: 14px;
-    width: auto;
-}
-
-.site-footer .tmdb-credits .tmdb-attribution {
-    margin-top: 0;
-}
-
-/* =========================================
-   26. REDUCED MOTION
-========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
     }
 }
