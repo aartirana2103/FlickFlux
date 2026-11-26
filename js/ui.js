@@ -1,7 +1,17 @@
 import { getWatchlist } from "./storage.js";
 
+const REVIEW_PREVIEW_LENGTH = 300;
+
 function formatRating(rating) {
   return (Number(rating) || 0).toFixed(1);
+}
+
+function getSavedMovieIds() {
+  return new Set(getWatchlist().map((savedMovie) => savedMovie.id));
+}
+
+function getWatchlistLabel(isSaved) {
+  return isSaved ? "Remove from Watchlist" : "Add to Watchlist";
 }
 
 export function createMovieCard(movie, savedMovieIds) {
@@ -21,12 +31,15 @@ export function createMovieCard(movie, savedMovieIds) {
   title.textContent = movie.title;
 
   const year = document.createElement("p");
+  year.classList.add("movie-year");
   year.textContent = movie.year;
 
   const rating = document.createElement("p");
+  rating.classList.add("movie-rating");
   rating.textContent = "⭐ " + formatRating(movie.rating);
 
   const genre = document.createElement("p");
+  genre.classList.add("movie-genre");
   genre.textContent = movie.genre;
 
   const detailsButton = document.createElement("button");
@@ -37,15 +50,9 @@ export function createMovieCard(movie, savedMovieIds) {
   const watchlistButton = document.createElement("button");
   watchlistButton.classList.add("watchlist-button");
   watchlistButton.dataset.movieId = movie.id;
-
-  const isAlreadySaved = savedMovieIds.has(movie.id);
-
-  watchlistButton.textContent = isAlreadySaved
-    ? "Remove from Watchlist"
-    : "Add to Watchlist";
+  watchlistButton.textContent = getWatchlistLabel(savedMovieIds.has(movie.id));
 
   movieInfo.append(title, year, rating, genre, detailsButton, watchlistButton);
-
   movieCard.append(poster, movieInfo);
 
   return movieCard;
@@ -54,22 +61,17 @@ export function createMovieCard(movie, savedMovieIds) {
 export function displayMovies(movies, movieGrid) {
   movieGrid.replaceChildren();
 
-  const savedMovieIds = new Set(
-    getWatchlist().map(function (savedMovie) {
-      return savedMovie.id;
-    }),
-  );
+  const savedMovieIds = getSavedMovieIds();
 
   movies.forEach(function (movie) {
-    const movieCard = createMovieCard(movie, savedMovieIds);
-    movieGrid.appendChild(movieCard);
+    movieGrid.appendChild(createMovieCard(movie, savedMovieIds));
   });
 }
 
 export function displaySimilarMovies(movies, similarMoviesGrid) {
   similarMoviesGrid.replaceChildren();
 
-  const savedMovies = getWatchlist();
+  const savedMovieIds = getSavedMovieIds();
 
   movies.forEach(function (movie) {
     const movieCard = document.createElement("article");
@@ -89,16 +91,10 @@ export function displaySimilarMovies(movies, similarMoviesGrid) {
     openButton.textContent = movie.title;
     title.appendChild(openButton);
 
-    const isAlreadySaved = savedMovies.some(function (savedMovie) {
-      return savedMovie.id === movie.id;
-    });
-
     const watchlistButton = document.createElement("button");
     watchlistButton.classList.add("similar-watchlist-button");
     watchlistButton.dataset.movieId = movie.id;
-    watchlistButton.textContent = isAlreadySaved
-      ? "Remove from Watchlist"
-      : "Add to Watchlist";
+    watchlistButton.textContent = getWatchlistLabel(savedMovieIds.has(movie.id));
 
     movieCard.append(poster, title, watchlistButton);
     similarMoviesGrid.appendChild(movieCard);
@@ -153,6 +149,13 @@ export function displayReviews(reviews, reviewsContainer) {
   }
 
   topReviews.forEach(function (review) {
+    // Safe fallback so a missing `content` can never throw below
+    const fullText = review.content || "";
+    const isLong = fullText.length > REVIEW_PREVIEW_LENGTH;
+    const previewText = isLong
+      ? fullText.slice(0, REVIEW_PREVIEW_LENGTH) + "..."
+      : fullText;
+
     const reviewCard = document.createElement("article");
     reviewCard.classList.add("review-card");
 
@@ -167,7 +170,7 @@ export function displayReviews(reviews, reviewsContainer) {
     const rating = document.createElement("span");
     rating.classList.add("review-rating");
 
-    const reviewerRating = review.author_details.rating;
+    const reviewerRating = review.author_details?.rating;
 
     rating.textContent =
       reviewerRating !== null && reviewerRating !== undefined
@@ -184,50 +187,40 @@ export function displayReviews(reviews, reviewsContainer) {
       ? new Date(review.created_at).toLocaleDateString()
       : "Date unavailable";
 
-    // Review content
+    // Review content (first 300 characters initially)
     const reviewContent = document.createElement("p");
     reviewContent.classList.add("review-content");
-    reviewContent.textContent = review.content || "No review content.";
+    reviewContent.textContent = fullText ? previewText : "No review content.";
 
     // Read More button
     const readMoreButton = document.createElement("button");
     readMoreButton.classList.add("review-read-more");
     readMoreButton.type = "button";
     readMoreButton.textContent = "Read More";
-    readMoreButton.hidden = review.content.length <= 300;
+    readMoreButton.hidden = !isLong;
 
     readMoreButton.addEventListener("click", function () {
       const isExpanded = reviewContent.dataset.expanded === "true";
 
-      if (isExpanded) {
-        reviewContent.textContent = review.content.slice(0, 300) + "...";
-
-        reviewContent.dataset.expanded = "false";
-        readMoreButton.textContent = "Read More";
-      } else {
-        reviewContent.textContent = review.content;
-
-        reviewContent.dataset.expanded = "true";
-        readMoreButton.textContent = "Show Less";
-      }
+      reviewContent.textContent = isExpanded ? previewText : fullText;
+      reviewContent.dataset.expanded = isExpanded ? "false" : "true";
+      readMoreButton.textContent = isExpanded ? "Read More" : "Show Less";
     });
 
     // Original review link
     const reviewLink = document.createElement("a");
     reviewLink.classList.add("review-link");
-    reviewLink.href = review.url;
-    reviewLink.target = "_blank";
-    reviewLink.rel = "noopener noreferrer";
     reviewLink.textContent = "Read Original Review ↗";
+    reviewLink.hidden = !review.url;
 
-    // Show only the first 300 characters initially
-    if (review.content.length > 300) {
-      reviewContent.textContent = review.content.slice(0, 300) + "...";
+    if (review.url) {
+      reviewLink.href = review.url;
+      reviewLink.target = "_blank";
+      reviewLink.rel = "noopener noreferrer";
     }
 
     const reviewActions = document.createElement("div");
     reviewActions.classList.add("review-actions");
-
     reviewActions.append(readMoreButton, reviewLink);
 
     reviewCard.append(reviewHeader, reviewDate, reviewContent, reviewActions);
@@ -239,7 +232,7 @@ export function displayReviews(reviews, reviewsContainer) {
 export function displayStreamingMovies(movies, container) {
   container.replaceChildren();
 
-  const savedMovies = getWatchlist();
+  const savedMovieIds = getSavedMovieIds();
 
   movies.forEach(function (movie) {
     const movieCard = document.createElement("article");
@@ -262,21 +255,16 @@ export function displayStreamingMovies(movies, container) {
     openButton.textContent = movie.title;
     title.appendChild(openButton);
 
-    const rating = document.createElement("span");
+    // Was a <span>, so the CSS for `.streaming-movie-info p` never applied
+    const rating = document.createElement("p");
+    rating.classList.add("streaming-movie-rating");
     rating.textContent = "⭐ " + formatRating(movie.rating);
-
-    const isAlreadySaved = savedMovies.some(function (savedMovie) {
-      return savedMovie.id === movie.id;
-    });
 
     const watchlistButton = document.createElement("button");
     watchlistButton.type = "button";
     watchlistButton.classList.add("streaming-watchlist-button");
     watchlistButton.dataset.movieId = movie.id;
-
-    watchlistButton.textContent = isAlreadySaved
-      ? "Remove from Watchlist"
-      : "Add to Watchlist";
+    watchlistButton.textContent = getWatchlistLabel(savedMovieIds.has(movie.id));
 
     movieInfo.append(title, rating, watchlistButton);
     movieCard.append(poster, movieInfo);
