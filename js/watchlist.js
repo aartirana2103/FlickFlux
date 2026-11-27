@@ -1,5 +1,3 @@
-// Add or remove a movie from the watchlist and keep every Watchlist button in sync.
-
 import {
   getWatchlist,
   addToWatchlist,
@@ -11,6 +9,7 @@ function updateWatchlistButtons(movieId, isSaved) {
     ".watchlist-button, .similar-watchlist-button, .streaming-watchlist-button",
   );
 
+  // Keep every instance of the movie's watchlist button in sync.
   buttons.forEach(function (button) {
     if (Number(button.dataset.movieId) === Number(movieId)) {
       button.textContent = isSaved

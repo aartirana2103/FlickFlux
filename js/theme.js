@@ -20,6 +20,7 @@ function applyTheme(theme, savePreference = true) {
   themeToggle.textContent = isLightTheme ? "🌙 Dark Mode" : "☀️ Light Mode";
   themeToggle.setAttribute("aria-pressed", String(isLightTheme));
 
+  // Keep the browser's UI theme in sync with the selected page theme.
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", isLightTheme ? "#f5f0e6" : "#080807");

@@ -1,5 +1,3 @@
-// Hero carousel at the top of the page (auto-play, arrows, indicators).
-
 import {
   heroBackdrop,
   heroTitle,
@@ -82,6 +80,7 @@ function displayHeroMovie(movie) {
 
   const heroContent = document.querySelector(".hero-content");
 
+  // Cancel the previous transition if the user switches movies quickly.
   clearTimeout(heroTransitionTimer);
 
   heroBackdrop.classList.add("is-changing");
@@ -151,6 +150,7 @@ export function initHero(onOpenDetails) {
     updateHeroMovie();
   });
 
+  // Pause auto-play while the user is interacting with the carousel.
   heroCarousel.addEventListener("mouseenter", () => {
     clearInterval(heroAutoPlayTimer);
   });

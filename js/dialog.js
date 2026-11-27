@@ -1,5 +1,3 @@
-// Movie details dialog: details, trailer, cast, reviews and similar movies.
-
 import {
   getMovieGenres,
   getMovieDetails,
@@ -93,6 +91,7 @@ async function loadSimilarMovies(movieId, currentRequestId) {
       return;
     }
 
+    // Reuse loaded genres to avoid an unnecessary API request.
     const genres =
       state.availableGenres.length > 0
         ? state.availableGenres
@@ -145,6 +144,7 @@ export async function openMovieDetails(movieId) {
   try {
     const movieDetails = await getMovieDetails(movieId);
 
+    // Ignore responses from an older dialog request.
     if (currentRequestId !== movieDetailsRequestId) {
       return;
     }
@@ -177,6 +177,7 @@ async function loadMovieTrailer(movieId, currentRequestId) {
       return;
     }
 
+    // Prefer an official trailer, then any trailer, and finally a teaser.
     const trailer =
       videos.find(function (video) {
         return (
@@ -330,6 +331,7 @@ export function initDialog(onWatchlistChange) {
   });
 
   movieDialog.addEventListener("close", function () {
+    // Invalidate pending responses so they cannot update a closed dialog.
     movieDetailsRequestId++;
     movieTrailer.removeAttribute("src");
   });

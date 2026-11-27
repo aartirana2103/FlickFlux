@@ -21,7 +21,7 @@ import {
   ensureGenres,
 } from "./discover.js";
 
-// set up each part of the app
+// Initialize the app features and connect shared event handlers.
 initTheme();
 initHero(openMovieDetails);
 initRows(openMovieDetails);

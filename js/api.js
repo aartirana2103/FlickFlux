@@ -24,6 +24,7 @@ async function fetchJson(url, errorMessage, signal) {
 
 function saveInCache(key, promise) {
   if (cache.size >= CACHE_MAX_ENTRIES) {
+    // Remove the oldest entry to keep the cache within its size limit.
     cache.delete(cache.keys().next().value);
   }
 
@@ -52,6 +53,7 @@ function makeApiRequest(
   const promise = fetchJson(`${PROXY_URL}?${query}`, errorMessage, signal);
 
   if (signal) {
+    // Avoid caching the original promise because an aborted request must not affect other callers.
     promise.then(
       function (data) {
         saveInCache(key, Promise.resolve(data));
@@ -59,6 +61,7 @@ function makeApiRequest(
       function () {},
     );
   } else {
+    // Cache the pending promise so identical requests can share one network call.
     saveInCache(key, promise);
     promise.catch(function () {
       if (cache.get(key)?.promise === promise) {

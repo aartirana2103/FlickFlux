@@ -94,7 +94,9 @@ export function displaySimilarMovies(movies, similarMoviesGrid) {
     const watchlistButton = document.createElement("button");
     watchlistButton.classList.add("similar-watchlist-button");
     watchlistButton.dataset.movieId = movie.id;
-    watchlistButton.textContent = getWatchlistLabel(savedMovieIds.has(movie.id));
+    watchlistButton.textContent = getWatchlistLabel(
+      savedMovieIds.has(movie.id),
+    );
 
     movieCard.append(poster, title, watchlistButton);
     similarMoviesGrid.appendChild(movieCard);
@@ -149,7 +151,6 @@ export function displayReviews(reviews, reviewsContainer) {
   }
 
   topReviews.forEach(function (review) {
-    // Safe fallback so a missing `content` can never throw below
     const fullText = review.content || "";
     const isLong = fullText.length > REVIEW_PREVIEW_LENGTH;
     const previewText = isLong
@@ -159,7 +160,6 @@ export function displayReviews(reviews, reviewsContainer) {
     const reviewCard = document.createElement("article");
     reviewCard.classList.add("review-card");
 
-    // Reviewer name and rating
     const reviewHeader = document.createElement("div");
     reviewHeader.classList.add("review-header");
 
@@ -179,7 +179,6 @@ export function displayReviews(reviews, reviewsContainer) {
 
     reviewHeader.append(author, rating);
 
-    // Review date
     const reviewDate = document.createElement("p");
     reviewDate.classList.add("review-date");
 
@@ -187,12 +186,10 @@ export function displayReviews(reviews, reviewsContainer) {
       ? new Date(review.created_at).toLocaleDateString()
       : "Date unavailable";
 
-    // Review content (first 300 characters initially)
     const reviewContent = document.createElement("p");
     reviewContent.classList.add("review-content");
     reviewContent.textContent = fullText ? previewText : "No review content.";
 
-    // Read More button
     const readMoreButton = document.createElement("button");
     readMoreButton.classList.add("review-read-more");
     readMoreButton.type = "button";
@@ -207,7 +204,6 @@ export function displayReviews(reviews, reviewsContainer) {
       readMoreButton.textContent = isExpanded ? "Read More" : "Show Less";
     });
 
-    // Original review link
     const reviewLink = document.createElement("a");
     reviewLink.classList.add("review-link");
     reviewLink.textContent = "Read Original Review ↗";
@@ -255,7 +251,6 @@ export function displayStreamingMovies(movies, container) {
     openButton.textContent = movie.title;
     title.appendChild(openButton);
 
-    // Was a <span>, so the CSS for `.streaming-movie-info p` never applied
     const rating = document.createElement("p");
     rating.classList.add("streaming-movie-rating");
     rating.textContent = "⭐ " + formatRating(movie.rating);
@@ -264,7 +259,9 @@ export function displayStreamingMovies(movies, container) {
     watchlistButton.type = "button";
     watchlistButton.classList.add("streaming-watchlist-button");
     watchlistButton.dataset.movieId = movie.id;
-    watchlistButton.textContent = getWatchlistLabel(savedMovieIds.has(movie.id));
+    watchlistButton.textContent = getWatchlistLabel(
+      savedMovieIds.has(movie.id),
+    );
 
     movieInfo.append(title, rating, watchlistButton);
     movieCard.append(poster, movieInfo);

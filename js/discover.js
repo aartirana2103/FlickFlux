@@ -72,6 +72,7 @@ function populateGenreFilter(genres) {
     genreFilter.appendChild(option);
   });
 
+  // Keep the current selection if it still exists in the updated genre list.
   const genreStillExists = Array.from(genreFilter.options).some(
     function (option) {
       return option.value === previouslySelectedGenre;
@@ -107,6 +108,7 @@ function applyMovieControls() {
     });
   }
 
+  // Sort a copy so the original movie list remains unchanged.
   const sortedMovies = [...filteredMovies];
 
   if (selectedSort === "rating-desc") {
@@ -315,6 +317,7 @@ function initInfiniteScroll() {
     return;
   }
 
+  // Load another page when the user scrolls close to the results' end.
   infiniteScrollObserver = new IntersectionObserver(
     function (entries) {
       if (entries[0].isIntersecting && canLoadMore()) {
@@ -361,6 +364,7 @@ async function loadMoreMovies() {
       return;
     }
 
+    // TMDB pages can contain IDs already loaded, so skip duplicates before appending.
     const existingMovieIds = new Set(
       state.allMovies.map(function (movie) {
         return movie.id;
@@ -460,6 +464,7 @@ export function handleSearch(rawValue, source, immediate = false) {
     scrollToResultsOnce();
   }
 
+  // Wait briefly after typing stops to avoid sending a request for every keystroke.
   state.searchTimer = setTimeout(
     function () {
       updateUrl({ view: "discover", query });
@@ -542,5 +547,5 @@ export function initDiscover(onOpenDetails) {
   });
 
   loadMoreButton.addEventListener("click", loadMoreMovies);
-   initInfiniteScroll();
+  initInfiniteScroll();
 }

@@ -3,6 +3,7 @@ export function formatMovies(movies, genres) {
   return movies.map(function (movie) {
     const genreIds = movie.genre_ids || [];
 
+    // Convert genre IDs from the movie response into readable genre names.
     const movieGenres = genreIds
       .map(function (genreId) {
         const matchedGenre = genres.find(function (genre) {

@@ -35,6 +35,7 @@ export function updateUrl(route) {
 
   const viewChanged = readRoute().view !== route.view;
 
+  // Keep view changes in browser history, but replace entries for search updates.
   if (viewChanged) {
     history.pushState(null, "", url);
   } else {

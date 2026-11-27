@@ -1,5 +1,3 @@
-// Homepage rows (Trending, Top rated, Popular, Upcoming) and their scroll arrows.
-
 import {
   getTrendingMovies,
   getTopRatedMovies,
@@ -38,6 +36,7 @@ function renderHomepageRow(result, row, rowName) {
 
 export async function loadHomepageRows() {
   try {
+    // Load each section independently so one failed request doesn't block the others.
     const [trendingResult, topRatedResult, popularResult, upcomingResult] =
       await Promise.allSettled([
         getTrendingMovies(1, "week"),
@@ -57,6 +56,7 @@ export async function loadHomepageRows() {
       ...renderHomepageRow(upcomingResult, upcomingRow, "upcoming movies"),
     ];
 
+    // Store movies by ID for quick lookup when a card's watchlist button is clicked.
     streamingMoviesById = new Map();
 
     homepageMovies.forEach(function (movie) {

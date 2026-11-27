@@ -1,6 +1,4 @@
-/* =========================================
-   1. RESET & VARIABLES
-========================================= */
+/* Reset and variables */
 
 * {
     margin: 0;
@@ -37,7 +35,6 @@
     --shadow-color: rgba(0, 0, 0, 0.55);
     --dialog-shadow: rgba(0, 0, 0, 0.85);
 
-    /* The hero is always dark, in both themes */
     --hero-shade-rgb: 8, 8, 7;
 
     --transition: 0.3s ease;
@@ -71,9 +68,7 @@
     --dialog-shadow: rgba(35, 29, 20, 0.3);
 }
 
-/* =========================================
-   2. GLOBAL
-========================================= */
+/* Global styles */
 
 html {
     scroll-behavior: smooth;
@@ -119,14 +114,11 @@ img {
     color: var(--accent-contrast);
 }
 
-/* Single source of truth for hiding elements */
 [hidden] {
     display: none !important;
 }
 
-/* =========================================
-   3. NAVBAR
-========================================= */
+/* Navbar */
 
 .navbar {
     position: sticky;
@@ -266,9 +258,7 @@ img {
     border-color: var(--accent);
 }
 
-/* =========================================
-   4. HERO / FEATURED CAROUSEL
-========================================= */
+/* Hero carousel */
 
 .hero {
     padding: 0 4%;
@@ -499,13 +489,7 @@ img {
     background-color: var(--accent);
 }
 
-/* =========================================
-   5. SHARED CARD BASE
-   Only properties that are identical across
-   .movie-card, .streaming-movie-card and
-   .similar-movie-card live here. Radius,
-   layout and hover effects stay per component.
-========================================= */
+/* Shared card styles */
 
 .movie-card,
 .streaming-movie-card,
@@ -518,9 +502,7 @@ img {
     border: 1px solid var(--border-color);
 }
 
-/* =========================================
-   6. STREAMING CATALOGUE
-========================================= */
+/* Streaming catalogue */
 
 .streaming-catalogue {
     padding: 65px 5% 20px;
@@ -563,7 +545,7 @@ img {
 .movie-row-heading h3 {
     color: var(--text-primary);
     font-size: 21px;
-    font-weight: 700; /* was 750; Arial has no 750 and fell back to 700 */
+    font-weight: 700;
     letter-spacing: -0.4px;
 }
 
@@ -683,7 +665,6 @@ img {
     line-height: 1.5;
 }
 
-/* Rating is a <p class="streaming-movie-rating"> (see ui.js) */
 .streaming-movie-info .streaming-movie-rating {
     margin-top: auto;
     margin-bottom: 4px;
@@ -718,9 +699,6 @@ img {
     transform: translateY(0);
 }
 
-/* Title button inside cards (keyboard access).
-   Owns the 2-line clamp for streaming titles. */
-
 .card-open-button {
     padding: 0;
     border: 0;
@@ -741,9 +719,7 @@ img {
     width: 100%;
 }
 
-/* =========================================
-   7. DISCOVER SECTION
-========================================= */
+/* Discover section */
 
 .movies-section {
     padding: 65px 5% 75px;
@@ -780,9 +756,7 @@ img {
     font-size: 14px;
 }
 
-/* =========================================
-   8. SEARCH & FILTERS
-========================================= */
+/* Search and filters */
 
 .search-container {
     max-width: 520px;
@@ -849,9 +823,7 @@ img {
     border-color: var(--accent);
 }
 
-/* =========================================
-   9. STATUS MESSAGES
-========================================= */
+/* Status messages */
 
 #status-message {
     display: flex;
@@ -905,9 +877,7 @@ img {
     color: var(--success-color);
 }
 
-/* =========================================
-   10. MOVIE GRID & CARDS
-========================================= */
+/* Movie grid and cards */
 
 .movie-grid {
     display: grid;
@@ -973,8 +943,6 @@ img {
     line-height: 1.5;
 }
 
-/* Two-class selectors so they beat `.movie-info p` (0,1,1) */
-
 .movie-info .movie-rating {
     color: var(--accent);
 }
@@ -988,9 +956,7 @@ img {
     min-height: 36px;
 }
 
-/* =========================================
-   11. BUTTONS
-========================================= */
+/* Buttons */
 
 .details-button,
 .watchlist-button {
@@ -1028,9 +994,7 @@ img {
     transform: translateY(-2px);
 }
 
-/* =========================================
-   12. LOAD MORE
-========================================= */
+/* Load more */
 
 .load-more-button {
     display: block;
@@ -1059,9 +1023,7 @@ img {
     height: 1px;
 }
 
-/* =========================================
-   13. FOOTER
-========================================= */
+/* Footer */
 
 .site-footer {
     padding: 35px 5%;
@@ -1102,9 +1064,7 @@ img {
     font-size: 11px;
 }
 
-/* =========================================
-   14. MOVIE DETAILS DIALOG
-========================================= */
+/* Movie details dialog */
 
 .movie-dialog {
     position: fixed;
@@ -1229,8 +1189,6 @@ img {
     transform: rotate(90deg);
 }
 
-/* Shared padding and headings for dialog sections */
-
 .trailer-section,
 .cast-section,
 .reviews-section,
@@ -1246,9 +1204,7 @@ img {
     font-size: 21px;
 }
 
-/* =========================================
-   15. TRAILER
-========================================= */
+/* Trailer */
 
 #trailer-container {
     width: 100%;
@@ -1274,9 +1230,7 @@ img {
     text-align: center;
 }
 
-/* =========================================
-   16. CAST & CREW
-========================================= */
+/* Cast and crew */
 
 .cast-grid {
     display: grid;
@@ -1313,9 +1267,7 @@ img {
     font-size: 11px;
 }
 
-/* =========================================
-   17. REVIEWS
-========================================= */
+/* Reviews */
 
 .reviews-container {
     display: grid;
@@ -1390,9 +1342,7 @@ img {
     margin-top: 14px;
 }
 
-/* =========================================
-   18. SIMILAR MOVIES
-========================================= */
+/* Similar movies */
 
 .similar-movies-grid {
     display: grid;
@@ -1453,9 +1403,7 @@ img {
     transform: translateY(-2px);
 }
 
-/* =========================================
-   19. ANIMATIONS
-========================================= */
+/* Animations */
 
 @keyframes spin {
     to {
@@ -1487,9 +1435,7 @@ img {
     }
 }
 
-/* =========================================
-   20. ACCESSIBILITY
-========================================= */
+/* Accessibility */
 
 button:focus-visible,
 a:focus-visible,
@@ -1518,16 +1464,13 @@ select:focus-visible {
         transition-duration: 0.01ms !important;
     }
 
-    /* Hero fades and zoom are removed entirely */
     .hero-backdrop,
     .hero-content {
         transition: none !important;
     }
 }
 
-/* =========================================
-   21. RESPONSIVE: TABLET (max-width: 900px)
-========================================= */
+/* Tablet */
 
 @media (max-width: 900px) {
     .navbar {
@@ -1562,9 +1505,7 @@ select:focus-visible {
     }
 }
 
-/* =========================================
-   22. RESPONSIVE: MOBILE (max-width: 600px)
-========================================= */
+/* Mobile */
 
 @media (max-width: 600px) {
     .navbar {
@@ -1818,9 +1759,7 @@ select:focus-visible {
     }
 }
 
-/* =========================================
-   23. RESPONSIVE: SMALL MOBILE (max-width: 380px)
-========================================= */
+/* Small mobile */
 
 @media (max-width: 380px) {
     .navbar {
