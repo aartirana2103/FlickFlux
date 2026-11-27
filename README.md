@@ -1,115 +1,104 @@
 # FlickFlux
-
+ 
 A movie discovery app built with plain HTML, CSS and JavaScript (no frameworks), using the [TMDB](https://www.themoviedb.org/) API.
-
+ 
 **Live Demo:** https://flickflux.vercel.app
-
-I built it to learn how JavaScript really works. Every feature was picked to practice one idea: promises, events, the DOM, modules, caching and more.
-
----
-
+ 
+I built it to learn JavaScript. Each feature was chosen to practice one idea: promises, events, the DOM, modules, caching and more.
+ 
 ## Features
-
-- Hero carousel with the top trending movies (auto-play, arrows, pauses on hover)
+ 
+- Hero carousel with trending movies (auto-play, arrows, pauses on hover)
 - Rows for Trending, Critically Acclaimed, Popular and Coming Soon
-- Search with debounce, genre filter, sorting, and infinite scroll (with a Load More button as backup)
+- Search with debounce, genre filter, sorting, and infinite scroll
 - Movie details: trailer, cast, director, reviews and similar movies
 - Watchlist saved in the browser
-- Shareable links: `/?q=avatar` opens a search, `/#/watchlist` opens the watchlist, and Back / Forward work
+- Shareable links: `/?q=avatar` opens a search, `/#/watchlist` opens the watchlist
 - Dark and light theme, responsive layout, keyboard friendly
-
----
-
-## JavaScript Concepts I Practiced
-
+Lighthouse score on the live site: 100 for Performance, Accessibility, Best Practices and SEO.
+ 
+## JavaScript Concepts Practiced
+ 
 | Concept | Where it is used |
 |---|---|
-| Callbacks and array methods | `map`, `filter`, `find`, `some`, `sort`, event listeners, timers |
-| Promises and async / await | `Promise.allSettled` for the homepage rows, `try / catch / finally` everywhere |
+| Array methods | `map`, `filter`, `find`, `some`, `sort` |
+| Promises and async / await | `Promise.allSettled` for the homepage rows, `try / catch / finally` |
 | Cancelling requests | `AbortController` stops the old search when a new one starts |
 | Debounce and closures | the search waits 500 ms after the last key |
-| Race conditions | request-ID counters ignore answers that arrive late |
-| Caching | a `Map` of promises with a 5 minute expiry, so repeated calls cost nothing |
+| Race conditions | request IDs ignore answers that arrive late |
+| Caching | a `Map` of promises with a 5 minute expiry |
 | DOM and event delegation | `createElement`, `replaceChildren`, one listener per grid using `closest()` |
-| ES modules | 14 small files with `import` / `export` |
-| History API | `pushState`, `replaceState` and `popstate` keep the URL and the view in sync |
-| IntersectionObserver | loads the next page when the end of the list comes into view |
+| ES modules | 14 small files using `import` / `export` |
+| History API | `pushState` and `popstate` keep the URL and the view in sync |
+| IntersectionObserver | loads the next page when the end of the list is visible |
 | Web Storage | `localStorage` for the watchlist and the theme |
-
----
-
+ 
 ## How It Works
-
+ 
 ```text
 Browser  →  /api/tmdb  →  Vercel serverless function  →  TMDB
-            (no secret)  (adds the token from an env var)
 ```
-
-The browser never talks to TMDB directly, so the API token is never exposed. The function only allows the TMDB endpoints the app needs, and Vercel caches the answers for 5 minutes.
-
----
-
+ 
+The browser never calls TMDB directly. The serverless function adds the API token from an environment variable, so the token is never exposed. It only allows the TMDB endpoints the app needs, and answers are cached for 5 minutes.
+ 
 ## Run It Locally
-
-You need a free TMDB account and the [Vercel CLI](https://vercel.com/docs/cli).
-
-1. `git clone https://github.com/aartirana2103/FlickFlux.git` and open the folder
-2. Copy `.env.example` to `.env.local` and paste your TMDB **API Read Access Token** (TMDB: Settings, then API)
-3. `npm i -g vercel`
-4. `vercel dev`
-5. Open the address shown in the terminal
-
+ 
+You need a free TMDB account, [Node.js](https://nodejs.org/) and the [Vercel CLI](https://vercel.com/docs/cli).
+ 
+1. Clone the project:
+```bash
+git clone https://github.com/aartirana2103/FlickFlux.git
+cd FlickFlux
+```
+2. Copy `.env.example` to `.env.local` and add your TMDB **API Read Access Token**.
+3. Install the Vercel CLI and start the app:
+```bash
+npm i -g vercel
+vercel dev
+```
+4. Open the address shown in the terminal.
 A plain static server (like Live Server) will not work, because it does not run the `/api` function.
-
----
-
+ 
 ## Project Structure
-
+ 
 ```text
 FlickFlux/
-│
-├── api/
-│   └── tmdb.js
-│
-├── assets/
-│   └── tmdb-logo.svg
-│
-├── css/
-│   └── style.css
-│
+├── api/tmdb.js          serverless proxy to TMDB
+├── assets/              icons, preview image, TMDB logo
+├── css/style.css
 ├── js/
-│   ├── main.js
-│   ├── router.js
-│   ├── discover.js
-│   ├── hero.js
-│   ├── rows.js
-│   ├── dialog.js
-│   ├── api.js
-│   ├── ui.js
-│   ├── storage.js
-│   ├── state.js
-│   ├── dom.js
-│   ├── watchlist.js
-│   ├── theme.js
-│   └── formatters.js
-│
-└── index.html
+│   ├── main.js          starts the app
+│   ├── router.js        URL and view handling
+│   ├── discover.js      search, filters, infinite scroll
+│   ├── hero.js          hero carousel
+│   ├── rows.js          homepage rows
+│   ├── dialog.js        movie details dialog
+│   ├── api.js           requests and caching
+│   ├── ui.js            builds cards, cast and reviews
+│   ├── storage.js       localStorage helpers
+│   ├── state.js         shared app state
+│   ├── dom.js           element references
+│   ├── watchlist.js     add / remove logic
+│   ├── theme.js         dark / light theme
+│   └── formatters.js    cleans up TMDB data
+├── index.html
+├── manifest.json
+├── robots.txt
+└── sitemap.xml
 ```
-
----
-
+ 
 ## What I Learned
-
+ 
 - An API key must never be in browser code, so I moved it behind a serverless function.
 - Reviewing my own code found real bugs. I fixed each one in its own branch and pull request.
 - Splitting one 1,200 line file into small modules made every later feature easier to add.
-
----
+- Small accessibility details, like tap size and image dimensions, made the difference between a score of 96 and 100.
 
 ## Known Limitations
-
+ 
 - Genre filter and sorting only work on the movies that are already loaded.
 - The details dialog is not part of the URL.
+- The hero carousel has no pause button.
 
 ---
 
