@@ -134,14 +134,11 @@ FlickFlux/
 - **Accessibility:** Improved keyboard navigation, focus handling and interactive elements.
 - **Deployment:** Configured environment variables and deployed the application using Vercel.
 
-## Lighthouse Scores
+## Performance & Accessibility
 
-| Category | Score |
-| :--- | :---: |
-| Performance | 100 |
-| Accessibility | 100 |
-| Best Practices | 100 |
-| SEO | 100 |
+- Audited using Google Lighthouse.
+- Reviewed performance, accessibility, SEO and best practices.
+- Optimized loading, navigation and interactive elements.
 
 ## Known Limitations
 
