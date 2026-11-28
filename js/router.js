@@ -1,4 +1,13 @@
 const WATCHLIST_HASH = "#/watchlist";
+const DEFAULT_TITLE = document.title;
+
+function getTitle({ view, query }) {
+  if (view === "watchlist") {
+    return "My Watchlist | FlickFlux";
+  }
+
+  return query ? `Search: ${query} | FlickFlux` : DEFAULT_TITLE;
+}
 
 export function readRoute() {
   const view = location.hash === WATCHLIST_HASH ? "watchlist" : "discover";
@@ -26,6 +35,8 @@ export function isSameRoute(routeA, routeB) {
 }
 
 export function updateUrl(route) {
+  document.title = getTitle(route);
+
   const url = buildUrl(route);
   const currentUrl = location.pathname + location.search + location.hash;
 

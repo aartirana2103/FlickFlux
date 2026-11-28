@@ -13,6 +13,7 @@ import {
 } from "./dom.js";
 import { state } from "./state.js";
 import { formatMovies } from "./formatters.js";
+import { renderRating } from "./icons.js";
 
 let heroMovies = [];
 let currentHeroIndex = 0;
@@ -92,7 +93,7 @@ function displayHeroMovie(movie) {
     heroTitle.textContent = formattedMovie.title;
     heroOverview.textContent = movie.overview || "No overview available.";
 
-    heroRating.textContent = `⭐ ${formattedMovie.rating.toFixed(1)}`;
+    renderRating(heroRating, formattedMovie.rating.toFixed(1));
     heroYear.textContent = formattedMovie.year;
     heroGenre.textContent = formattedMovie.genre;
     heroDetailsButton.hidden = false;

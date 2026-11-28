@@ -85,6 +85,32 @@
   </head>
 
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M15 15l5 5" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+    </svg>
+
     <noscript>
       FlickFlux needs JavaScript to show movies. Please turn JavaScript on.
     </noscript>
@@ -105,7 +131,7 @@
 
       <div class="navbar-actions">
         <div class="navbar-search">
-          <span aria-hidden="true">⌕</span>
+          <span aria-hidden="true"><svg class="icon"><use href="#icon-search" /></svg></span>
 
           <input
             type="search"
@@ -148,7 +174,7 @@
               </p>
 
               <div class="hero-metadata">
-                <span id="hero-rating">⭐ Featured</span>
+                <span id="hero-rating" class="has-icon"><svg class="icon" aria-hidden="true"><use href="#icon-star" /></svg>Featured</span>
                 <span id="hero-year"></span>
                 <span id="hero-genre"></span>
               </div>
@@ -180,7 +206,7 @@
                 type="button"
                 aria-label="Previous featured movie"
               >
-                &#10094;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left" /></svg>
               </button>
 
               <div
@@ -202,7 +228,7 @@
                 type="button"
                 aria-label="Next featured movie"
               >
-                &#10095;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right" /></svg>
               </button>
             </div>
           </div>
@@ -228,7 +254,7 @@
           <div class="movie-row-heading">
             <div>
               <p class="row-eyebrow">WHAT EVERYONE IS WATCHING</p>
-              <h3>Trending Now <span>✦</span></h3>
+              <h3>Trending Now</h3>
             </div>
 
             <div class="row-controls">
@@ -239,7 +265,7 @@
                 data-direction="left"
                 aria-label="Scroll trending movies left"
               >
-                &#10094;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left" /></svg>
               </button>
 
               <button
@@ -249,7 +275,7 @@
                 data-direction="right"
                 aria-label="Scroll trending movies right"
               >
-                &#10095;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right" /></svg>
               </button>
             </div>
           </div>
@@ -276,7 +302,7 @@
                 data-direction="left"
                 aria-label="Scroll top rated movies left"
               >
-                &#10094;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left" /></svg>
               </button>
 
               <button
@@ -286,7 +312,7 @@
                 data-direction="right"
                 aria-label="Scroll top rated movies right"
               >
-                &#10095;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right" /></svg>
               </button>
             </div>
           </div>
@@ -313,7 +339,7 @@
                 data-direction="left"
                 aria-label="Scroll popular movies left"
               >
-                &#10094;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left" /></svg>
               </button>
 
               <button
@@ -323,7 +349,7 @@
                 data-direction="right"
                 aria-label="Scroll popular movies right"
               >
-                &#10095;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right" /></svg>
               </button>
             </div>
           </div>
@@ -350,7 +376,7 @@
                 data-direction="left"
                 aria-label="Scroll upcoming movies left"
               >
-                &#10094;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left" /></svg>
               </button>
 
               <button
@@ -360,7 +386,7 @@
                 data-direction="right"
                 aria-label="Scroll upcoming movies right"
               >
-                &#10095;
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right" /></svg>
               </button>
             </div>
           </div>

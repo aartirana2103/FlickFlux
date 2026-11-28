@@ -29,6 +29,7 @@ import { state } from "./state.js";
 import { formatMovies } from "./formatters.js";
 import { toggleWatchlist } from "./watchlist.js";
 import { displaySimilarMovies, displayCast, displayReviews } from "./ui.js";
+import { renderRating } from "./icons.js";
 
 let movieDetailsRequestId = 0;
 let currentSimilarMovies = [];
@@ -54,12 +55,12 @@ function renderMovieDetails(movieDetails) {
   dialogRuntime.textContent =
     "Runtime: " +
     (movieDetails.runtime ? movieDetails.runtime + " minutes" : "Unknown");
-  dialogRating.textContent =
-    "⭐ " +
+  renderRating(
+    dialogRating,
     (Number.isFinite(movieDetails.vote_average)
       ? movieDetails.vote_average.toFixed(1)
-      : "N/A") +
-    "/10";
+      : "N/A") + "/10",
+  );
   dialogGenres.textContent =
     "Genres: " +
     (Array.isArray(movieDetails.genres)

@@ -1,4 +1,5 @@
 import { getWatchlist } from "./storage.js";
+import { createIcon, renderRating } from "./icons.js";
 
 const REVIEW_PREVIEW_LENGTH = 300;
 
@@ -36,7 +37,7 @@ export function createMovieCard(movie, savedMovieIds) {
 
   const rating = document.createElement("p");
   rating.classList.add("movie-rating");
-  rating.textContent = "⭐ " + formatRating(movie.rating);
+  renderRating(rating, formatRating(movie.rating));
 
   const genre = document.createElement("p");
   genre.classList.add("movie-genre");
@@ -172,10 +173,11 @@ export function displayReviews(reviews, reviewsContainer) {
 
     const reviewerRating = review.author_details?.rating;
 
-    rating.textContent =
-      reviewerRating !== null && reviewerRating !== undefined
-        ? `★ ${reviewerRating}/10`
-        : "Not rated";
+    if (reviewerRating !== null && reviewerRating !== undefined) {
+      renderRating(rating, `${reviewerRating}/10`, "Rated ");
+    } else {
+      rating.textContent = "Not rated";
+    }
 
     reviewHeader.append(author, rating);
 
@@ -206,7 +208,8 @@ export function displayReviews(reviews, reviewsContainer) {
 
     const reviewLink = document.createElement("a");
     reviewLink.classList.add("review-link");
-    reviewLink.textContent = "Read Original Review ↗";
+    reviewLink.textContent = "Read Original Review";
+    reviewLink.append(createIcon("external"));
     reviewLink.hidden = !review.url;
 
     if (review.url) {
@@ -253,7 +256,7 @@ export function displayStreamingMovies(movies, container) {
 
     const rating = document.createElement("p");
     rating.classList.add("streaming-movie-rating");
-    rating.textContent = "⭐ " + formatRating(movie.rating);
+    renderRating(rating, formatRating(movie.rating));
 
     const watchlistButton = document.createElement("button");
     watchlistButton.type = "button";

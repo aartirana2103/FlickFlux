@@ -1,4 +1,5 @@
 import { themeToggle } from "./dom.js";
+import { createIcon } from "./icons.js";
 
 function initializeTheme() {
   let savedTheme = "dark";
@@ -17,7 +18,10 @@ function applyTheme(theme, savePreference = true) {
   document.documentElement.dataset.theme = selectedTheme;
 
   const isLightTheme = selectedTheme === "light";
-  themeToggle.textContent = isLightTheme ? "🌙 Dark Mode" : "☀️ Light Mode";
+  themeToggle.replaceChildren(
+    createIcon(isLightTheme ? "moon" : "sun"),
+    isLightTheme ? "Dark Mode" : "Light Mode",
+  );
   themeToggle.setAttribute("aria-pressed", String(isLightTheme));
 
   // Keep the browser's UI theme in sync with the selected page theme.
