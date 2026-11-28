@@ -436,6 +436,7 @@ export function handleSearch(rawValue, source, immediate = false) {
   const query = rawValue.trim();
 
   clearTimeout(state.searchTimer);
+  abortSearch();
 
   if (state.currentView !== "discover") {
     enterDiscoverView();
