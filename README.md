@@ -1,104 +1,153 @@
 # FlickFlux
- 
-A movie discovery app built with plain HTML, CSS and JavaScript (no frameworks), using the [TMDB](https://www.themoviedb.org/) API.
- 
-**Live Demo:** https://flickflux.vercel.app
- 
-I built it to learn JavaScript. Each feature was chosen to practice one idea: promises, events, the DOM, modules, caching and more.
- 
+
+A movie discovery application built with **HTML, CSS and Vanilla JavaScript**, powered by the [TMDB API](https://www.themoviedb.org/).
+
+**Live Demo:** [flickflux.vercel.app](https://flickflux.vercel.app)
+
 ## Features
- 
-- Hero carousel with trending movies (auto-play, arrows, pauses on hover)
-- Rows for Trending, Critically Acclaimed, Popular and Coming Soon
-- Search with debounce, genre filter, sorting, and infinite scroll
-- Movie details: trailer, cast, director, reviews and similar movies
-- Watchlist saved in the browser
-- Shareable links: `/?q=avatar` opens a search, `/#/watchlist` opens the watchlist
-- Dark and light theme, responsive layout, keyboard friendly
-Lighthouse score on the live site: 100 for Performance, Accessibility, Best Practices and SEO.
- 
-## JavaScript Concepts Practiced
- 
-| Concept | Where it is used |
-|---|---|
-| Array methods | `map`, `filter`, `find`, `some`, `sort` |
-| Promises and async / await | `Promise.allSettled` for the homepage rows, `try / catch / finally` |
-| Cancelling requests | `AbortController` stops the old search when a new one starts |
-| Debounce and closures | the search waits 500 ms after the last key |
-| Race conditions | request IDs ignore answers that arrive late |
-| Caching | a `Map` of promises with a 5 minute expiry |
-| DOM and event delegation | `createElement`, `replaceChildren`, one listener per grid using `closest()` |
-| ES modules | 14 small files using `import` / `export` |
-| History API | `pushState` and `popstate` keep the URL and the view in sync |
-| IntersectionObserver | loads the next page when the end of the list is visible |
-| Web Storage | `localStorage` for the watchlist and the theme |
- 
+
+- **Movie Discovery:** Trending, popular, top-rated and upcoming movie collections.
+- **Hero Carousel:** Auto-playing featured movies with navigation controls and hover interaction.
+- **Search & Filters:** Debounced search, genre filtering and sorting.
+- **Infinite Scroll:** Automatically loads more movies as you browse.
+- **Movie Details:** Trailers, cast, director, reviews and similar movies.
+- **Watchlist:** Save and manage movies using browser storage.
+- **URL Navigation:** Shareable search URLs (`/?q=avatar`) and watchlist routes (`/#/watchlist`).
+- **Themes:** Dark and light modes with saved preferences.
+- **Responsive UI:** Keyboard-accessible navigation and custom 404 page.
+
+## JavaScript & Browser Concepts
+
+| Concept | Implementation |
+| :--- | :--- |
+| Array Methods | `map`, `filter`, `find`, `some`, `sort` |
+| Promises & Async/Await | `Promise.allSettled`, `try/catch/finally` |
+| Request Cancellation | `AbortController` for cancelling previous searches |
+| Debouncing & Closures | Delayed search execution using `setTimeout` and closures |
+| Race Conditions | Request IDs to ignore outdated responses |
+| Caching | `Map` with promise-based caching and 5-minute TTL |
+| DOM & Event Delegation | `createElement`, `replaceChildren`, `closest()` |
+| ES Modules | 14 modules using `import` and `export` |
+| History API | `pushState` and `popstate` for URL synchronization |
+| IntersectionObserver | Automatic pagination through infinite scroll |
+| Web Storage | `localStorage` for watchlist and theme preferences |
+
 ## How It Works
- 
+
 ```text
-Browser  →  /api/tmdb  →  Vercel serverless function  →  TMDB
+Browser → /api/tmdb → Vercel Serverless Function → TMDB
 ```
- 
-The browser never calls TMDB directly. The serverless function adds the API token from an environment variable, so the token is never exposed. It only allows the TMDB endpoints the app needs, and answers are cached for 5 minutes.
- 
-## Run It Locally
- 
-You need a free TMDB account, [Node.js](https://nodejs.org/) and the [Vercel CLI](https://vercel.com/docs/cli).
- 
-1. Clone the project:
-```bash
-git clone https://github.com/aartirana2103/FlickFlux.git
-cd FlickFlux
-```
-2. Copy `.env.example` to `.env.local` and add your TMDB **API Read Access Token**.
-3. Install the Vercel CLI and start the app:
-```bash
-npm i -g vercel
-vercel dev
-```
-4. Open the address shown in the terminal.
-A plain static server (like Live Server) will not work, because it does not run the `/api` function.
- 
+
+FlickFlux uses a serverless proxy to handle TMDB requests. The API token is stored as a Vercel environment variable and never exposed in browser code.
+
+The proxy restricts requests to allowed TMDB endpoints and caches responses for 5 minutes.
+
+## Tech Stack
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **API:** TMDB API
+- **Backend:** Vercel Serverless Functions
+- **Deployment:** Vercel
+- **Version Control:** Git & GitHub
+
+## Run Locally
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/)
+- A free [TMDB account](https://www.themoviedb.org/)
+- [Vercel CLI](https://vercel.com/docs/cli)
+
+### Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/aartirana2103/FlickFlux.git
+   cd FlickFlux
+   ```
+
+2. Create a `.env.local` file in the project root and add your TMDB API Read Access Token:
+
+   ```env
+   TMDB_TOKEN=your_tmdb_access_token
+   ```
+
+3. Install the Vercel CLI:
+
+   ```bash
+   npm install -g vercel
+   ```
+
+4. Start the development server:
+
+   ```bash
+   vercel dev
+   ```
+
+5. Open the local URL displayed in the terminal.
+
+**Note:** A plain static server such as Live Server will not work because the application requires the `/api` serverless function.
+
 ## Project Structure
- 
+
 ```text
 FlickFlux/
-├── api/tmdb.js          serverless proxy to TMDB
-├── assets/              icons, preview image, TMDB logo
-├── css/style.css
+├── api/
+│   └── tmdb.js              # Serverless API proxy
+│
+├── assets/                  # Icons and images
+│
+├── css/
+│   └── style.css            # Application styles
+│
 ├── js/
-│   ├── main.js          starts the app
-│   ├── router.js        URL and view handling
-│   ├── discover.js      search, filters, infinite scroll
-│   ├── hero.js          hero carousel
-│   ├── rows.js          homepage rows
-│   ├── dialog.js        movie details dialog
-│   ├── api.js           requests and caching
-│   ├── ui.js            builds cards, cast and reviews
-│   ├── storage.js       localStorage helpers
-│   ├── state.js         shared app state
-│   ├── dom.js           element references
-│   ├── watchlist.js     add / remove logic
-│   ├── theme.js         dark / light theme
-│   └── formatters.js    cleans up TMDB data
-├── index.html
+│   ├── main.js              # Application entry point
+│   ├── router.js            # URL and view handling
+│   ├── discover.js          # Search, filters and pagination
+│   ├── hero.js              # Hero carousel
+│   ├── rows.js              # Homepage movie rows
+│   ├── dialog.js            # Movie details dialog
+│   ├── api.js               # API requests and caching
+│   ├── ui.js                # UI rendering
+│   ├── storage.js           # Local storage helpers
+│   ├── state.js             # Shared application state
+│   ├── dom.js               # DOM element references
+│   ├── watchlist.js         # Watchlist functionality
+│   ├── theme.js             # Theme management
+│   └── formatters.js        # Data formatting
+│
+├── 404.html                 # Custom error page
+├── index.html               # Main HTML document
 ├── manifest.json
 ├── robots.txt
-└── sitemap.xml
+├── sitemap.xml
+└── .env.example
 ```
- 
-## What I Learned
- 
-- An API key must never be in browser code, so I moved it behind a serverless function.
-- Reviewing my own code found real bugs. I fixed each one in its own branch and pull request.
-- Splitting one 1,200 line file into small modules made every later feature easier to add.
-- Small accessibility details, like tap size and image dimensions, made the difference between a score of 96 and 100.
+
+## Engineering Highlights
+
+- **API Security:** Moved API authentication to a serverless proxy to keep credentials out of client-side code.
+- **Modular Architecture:** Separated application responsibilities into smaller ES modules.
+- **Asynchronous Operations:** Managed concurrent requests, cancelled outdated searches and handled stale responses.
+- **Performance:** Reduced unnecessary API calls through caching, debouncing and incremental loading.
+- **Accessibility:** Improved keyboard navigation, focus handling and interactive elements.
+- **Deployment:** Configured environment variables and deployed the application using Vercel.
+
+## Lighthouse Scores
+
+| Category | Score |
+| :--- | :---: |
+| Performance | 100 |
+| Accessibility | 100 |
+| Best Practices | 100 |
+| SEO | 100 |
 
 ## Known Limitations
- 
-- Genre filter and sorting only work on the movies that are already loaded.
-- The details dialog is not part of the URL.
-- The hero carousel has no pause button.
+
+- Genre filtering and sorting operate on currently loaded movies.
+- The movie details dialog is not represented in the URL.
+- The hero carousel does not have a dedicated pause button.
 
 ---
 
